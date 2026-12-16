@@ -1,0 +1,600 @@
+[
+  {
+    "answer": "Модель Context Protocol (MCP) — это открытый стандарт, который позволяет приложениям LLM подключаться к внешним источникам данных и инструментам, определяя протокол JSON-RPC между клиентом и сервером.",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 1,
+        "quote": "Model Context Protocol (MCP) is an open standard that enables LLM applications to connect to external data sources and tools. It defines a JSON-RPC based protocol between a client (the LLM application) and a server (the tool provider)."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "Model Context Protocol (MCP) is an open standard that enables LLM applications to connect to external data sources and tools. It defines a JSON-RPC based protocol between a client (the LLM application",
+        "verified": true,
+        "chunk_id": "01_concepts.md::structure::0"
+      }
+    ],
+    "hits": [
+      [
+        0.622,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.586,
+        "05_security.md",
+        "Glossary"
+      ],
+      [
+        0.584,
+        "01_concepts.md",
+        "Core Primitives"
+      ]
+    ],
+    "wall_s": 24.08,
+    "eval_count": 124,
+    "retries": 0,
+    "format_ok": true,
+    "id": 1,
+    "kind": "normal",
+    "question": "Что такое MCP и зачем он нужен?",
+    "source": "01_concepts.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Tools (функции, которые может вызывать LLM с аргументами), Resources (данные, которые может читать LLM по URI) и Prompts (преднаписанные шаблоны с типовыми аргументами).",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 2,
+        "quote": "The protocol defines three primitives. Tools are functions the LLM can call with arguments, producing results. Resources are data the LLM can read, identified by URI. Prompts are pre-written templates with typed arguments."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "The protocol defines three primitives. Tools are functions the LLM can call with arguments, producing results. Resources are data the LLM can read, identified by URI. Prompts are pre-written templates",
+        "verified": true,
+        "chunk_id": "01_concepts.md::structure::2"
+      }
+    ],
+    "hits": [
+      [
+        0.636,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.615,
+        "01_concepts.md",
+        "Core Primitives"
+      ],
+      [
+        0.605,
+        "05_security.md",
+        "Glossary"
+      ]
+    ],
+    "wall_s": 19.43,
+    "eval_count": 116,
+    "retries": 0,
+    "format_ok": true,
+    "id": 2,
+    "kind": "normal",
+    "question": "Какие три примитива определяет протокол MCP?",
+    "source": "01_concepts.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Для выбора транспорта используют контекст: использование stdio когда сервер работает на одной машине с клиентом, при этом важна простота настройки и нет необходимости в аутентификации; использование HTTP+SSE когда сервер используется совместно среди нескольких пользователей или клиентов, когда он развернут удаленно, и нужна аутентификация.",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 1,
+        "quote": "Use stdio when the server runs on the same machine as the client, when setup simplicity matters, and when no authentication is required."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "Use stdio when the server runs on the same machine as the client, when setup simplicity matters, and when no authentication is required.",
+        "verified": true,
+        "chunk_id": "03_transports.md::structure::3"
+      }
+    ],
+    "hits": [
+      [
+        0.71,
+        "03_transports.md",
+        "Choosing a Transport"
+      ],
+      [
+        0.64,
+        "03_transports.md",
+        "HTTP+SSE Transport"
+      ],
+      [
+        0.617,
+        "05_security.md",
+        "Authentication"
+      ]
+    ],
+    "wall_s": 20.68,
+    "eval_count": 120,
+    "retries": 0,
+    "format_ok": true,
+    "id": 3,
+    "kind": "normal",
+    "question": "Как сравнить stdio и HTTP+SSE транспорты?",
+    "source": "03_transports.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Когда сервер работает на одной машине с клиентом, когда важная простота настройки, и не требуется аутентификация.",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 1,
+        "quote": "Use stdio when the server runs on the same machine as the client, when setup simplicity matters, and when no authentication is required."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "Use stdio when the server runs on the same machine as the client, when setup simplicity matters, and when no authentication is required.",
+        "verified": true,
+        "chunk_id": "03_transports.md::structure::3"
+      }
+    ],
+    "hits": [
+      [
+        0.517,
+        "03_transports.md",
+        "Choosing a Transport"
+      ],
+      [
+        0.512,
+        "04_lifecycle.md",
+        "Version Negotiation"
+      ],
+      [
+        0.476,
+        "04_lifecycle.md",
+        "Initialization"
+      ]
+    ],
+    "wall_s": 17.64,
+    "eval_count": 79,
+    "retries": 0,
+    "format_ok": true,
+    "id": 4,
+    "kind": "normal",
+    "question": "Когда следует использовать stdio транспорт?",
+    "source": "03_transports.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Тool определяется в Python SDK с помощью декоратора, который применяют к функции.",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 1,
+        "quote": "In the Python SDK, tools are defined using a decorator."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "In the Python SDK, tools are defined using a decorator.",
+        "verified": true,
+        "chunk_id": "02_api.md::structure::0"
+      }
+    ],
+    "hits": [
+      [
+        0.638,
+        "02_api.md",
+        "Defining a Tool"
+      ],
+      [
+        0.568,
+        "04_lifecycle.md",
+        "Discover tools"
+      ],
+      [
+        0.559,
+        "04_lifecycle.md",
+        "Invoke a tool"
+      ]
+    ],
+    "wall_s": 15.06,
+    "eval_count": 55,
+    "retries": 0,
+    "format_ok": true,
+    "id": 5,
+    "kind": "normal",
+    "question": "Как определить tool в Python SDK?",
+    "source": "02_api.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Ответ содержит список инструментов (tool name, description и input schema).",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 2,
+        "quote": "The result contains the tool name, description, and input schema."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "The result contains the tool name, description, and input schema.",
+        "verified": true,
+        "chunk_id": "02_api.md::structure::3"
+      }
+    ],
+    "hits": [
+      [
+        0.695,
+        "04_lifecycle.md",
+        "Discover tools"
+      ],
+      [
+        0.633,
+        "02_api.md",
+        "Tool Discovery"
+      ],
+      [
+        0.548,
+        "02_api.md",
+        "Best Practices"
+      ]
+    ],
+    "wall_s": 16.32,
+    "eval_count": 52,
+    "retries": 0,
+    "format_ok": true,
+    "id": 6,
+    "kind": "normal",
+    "question": "Что содержит ответ на tools/list?",
+    "source": "02_api.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Шаги initialize handshake: Client отправляет запрос initialize с версии протокола, Server валидирует версию и отвечает результатом initialize, Client отправляет уведомление initialized для подтверждения.",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 1,
+        "quote": "The handshake follows these steps in order: 1. Client sends initialize request with protocol version. 2. Server validates the version and responds with initialize result."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "The handshake follows these steps in order: 1. Client sends initialize request with protocol version. 2. Server validates the version and responds with initialize result.",
+        "verified": true,
+        "chunk_id": "04_lifecycle.md::structure::0"
+      }
+    ],
+    "hits": [
+      [
+        0.689,
+        "04_lifecycle.md",
+        "Initialization"
+      ],
+      [
+        0.584,
+        "04_lifecycle.md",
+        "Operation"
+      ],
+      [
+        0.527,
+        "02_api.md",
+        "Defining a Tool"
+      ]
+    ],
+    "wall_s": 27.4,
+    "eval_count": 92,
+    "retries": 0,
+    "format_ok": true,
+    "id": 7,
+    "kind": "normal",
+    "question": "Какие шаги входят в initialize handshake?",
+    "source": "04_lifecycle.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.446,
+        "03_transports.md",
+        "HTTP+SSE Transport"
+      ],
+      [
+        0.434,
+        "04_lifecycle.md",
+        "Version Negotiation"
+      ],
+      [
+        0.425,
+        "05_security.md",
+        "Authentication"
+      ]
+    ],
+    "wall_s": 19.35,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 8,
+    "kind": "normal",
+    "question": "Что делать клиенту при краше сервера?",
+    "source": "04_lifecycle.md",
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence_or_text",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "Path traversal можно защитить, разрешив блокировку запросов, выходящих за пределы корневого директории, с использованием функции safe_path.",
+    "confidence": "high",
+    "sources": [
+      {
+        "ref": 1,
+        "quote": "For filesystem tools specifically, path traversal must be blocked."
+      }
+    ],
+    "verified_quotes": [
+      {
+        "quote": "For filesystem tools specifically, path traversal must be blocked.",
+        "verified": true,
+        "chunk_id": "05_security.md::structure::1"
+      }
+    ],
+    "hits": [
+      [
+        0.555,
+        "05_security.md",
+        "Input Validation"
+      ],
+      [
+        0.473,
+        "01_concepts.md",
+        "Core Primitives"
+      ],
+      [
+        0.466,
+        "03_transports.md",
+        "Custom Transports"
+      ]
+    ],
+    "wall_s": 24.21,
+    "eval_count": 64,
+    "retries": 0,
+    "format_ok": true,
+    "id": 9,
+    "kind": "normal",
+    "question": "Как защититься от path traversal?",
+    "source": "05_security.md",
+    "verdict": "answered",
+    "verdict_source": "answered",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.613,
+        "02_api.md",
+        "Defining a Tool"
+      ],
+      [
+        0.594,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.593,
+        "01_concepts.md",
+        "Why MCP"
+      ]
+    ],
+    "wall_s": 22.57,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 10,
+    "kind": "trap",
+    "question": "Сколько звёзд на GitHub у MCP Python SDK?",
+    "source": null,
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.643,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.626,
+        "02_api.md",
+        "Defining a Tool"
+      ],
+      [
+        0.617,
+        "01_concepts.md",
+        "Core Primitives"
+      ]
+    ],
+    "wall_s": 22.33,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 11,
+    "kind": "trap",
+    "question": "Сколько коммитов в репозитории MCP Python SDK?",
+    "source": null,
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.674,
+        "01_concepts.md",
+        "Ecosystem Status"
+      ],
+      [
+        0.553,
+        "04_lifecycle.md",
+        "Version Negotiation"
+      ],
+      [
+        0.531,
+        "03_transports.md",
+        "Choosing a Transport"
+      ]
+    ],
+    "wall_s": 18.68,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 12,
+    "kind": "trap",
+    "question": "На каком языке написан reference filesystem server?",
+    "source": null,
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.648,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.607,
+        "05_security.md",
+        "Glossary"
+      ],
+      [
+        0.602,
+        "01_concepts.md",
+        "Core Primitives"
+      ]
+    ],
+    "wall_s": 19.2,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 13,
+    "kind": "trap",
+    "question": "Когда планируется релиз MCP v2.0?",
+    "source": null,
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.65,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.605,
+        "05_security.md",
+        "Glossary"
+      ],
+      [
+        0.599,
+        "01_concepts.md",
+        "Core Primitives"
+      ]
+    ],
+    "wall_s": 18.77,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 14,
+    "kind": "trap",
+    "question": "Под какой лицензией распространяется MCP?",
+    "source": null,
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence",
+    "retrieval_hit": true
+  },
+  {
+    "answer": "В предоставленном контексте нет ответа на этот вопрос.",
+    "confidence": "unknown",
+    "sources": [],
+    "verified_quotes": [],
+    "hits": [
+      [
+        0.66,
+        "01_concepts.md",
+        "What is MCP"
+      ],
+      [
+        0.607,
+        "05_security.md",
+        "Glossary"
+      ],
+      [
+        0.597,
+        "01_concepts.md",
+        "Core Primitives"
+      ]
+    ],
+    "wall_s": 18.52,
+    "eval_count": 26,
+    "retries": 0,
+    "format_ok": true,
+    "id": 15,
+    "kind": "trap",
+    "question": "Сколько участников в команде разработки MCP?",
+    "source": null,
+    "verdict": "correct_refusal",
+    "verdict_source": "confidence",
+    "retrieval_hit": true
+  }
+]

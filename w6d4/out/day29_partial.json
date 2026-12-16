@@ -1,0 +1,1394 @@
+{
+  "4b-q4-json": {
+    "config": {
+      "name": "4b-q4-json",
+      "model": "qwen3.5:4b",
+      "ctx": 4096,
+      "template": "json"
+    },
+    "questions": [
+      {
+        "answer": "MCP (Model Context Protocol) - это открытый стандарт, который позволяет приложениям для больших языковых моделей (LLM) подключаться к внешним источникам данных и инструментам.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 2.27,
+        "wall_s": 6.2,
+        "tok_s": 12.74,
+        "load_s": 0.01,
+        "prompt_eval_s": 0.15,
+        "eval_count": 50,
+        "ram_mb": 4222.3,
+        "hits_sources": [
+          "01_concepts.md",
+          "05_security.md",
+          "01_concepts.md"
+        ],
+        "id": 1,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны открытый стандарт и подключение LLM к данным и инструментам, но упущены JSON-RPC и решение проблемы дублир"
+      },
+      {
+        "answer": "Инструменты, ресурсы и промпты",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 2.24,
+        "wall_s": 3.9,
+        "tok_s": 13.26,
+        "load_s": 0.01,
+        "prompt_eval_s": 0.14,
+        "eval_count": 22,
+        "ram_mb": 4223.0,
+        "hits_sources": [
+          "01_concepts.md",
+          "01_concepts.md",
+          "05_security.md"
+        ],
+        "id": 2,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ перечисляет все три примитива (инструменты, ресурсы, промпты) — перевод ожидаемых Tools, Resources, Prompts."
+      },
+      {
+        "answer": "Stdio используется, когда сервер и клиент находятся на одной машине, важна простота настройки и не требуется аутентификация. HTTP+SSE предназначен для удаленных серверов, когда они развернуты через балансировщики нагрузки или контейнеры, нужна совместная работа нескольких пользователей или аутентификация.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 2.22,
+        "wall_s": 10.7,
+        "tok_s": 9.08,
+        "load_s": 0.01,
+        "prompt_eval_s": 0.14,
+        "eval_count": 77,
+        "ram_mb": 4222.1,
+        "hits_sources": [
+          "03_transports.md",
+          "03_transports.md",
+          "05_security.md"
+        ],
+        "id": 3,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Указаны локальность/простота/отсутствие auth для stdio и удалённость/многопользовательскость/auth для HTTP+SSE; упущена "
+      },
+      {
+        "answer": "Когда сервер работает на одной машине с клиентом, когда важность простоты настройки высока и не требуется аутентификация.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 2.21,
+        "wall_s": 6.02,
+        "tok_s": 10.52,
+        "load_s": 0.01,
+        "prompt_eval_s": 0.13,
+        "eval_count": 40,
+        "ram_mb": 4222.7,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 4,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Совпадают все ключевые факты: та же машина, простота настройки, отсутствие аутентификации; упущен лишь второстепенный пу"
+      },
+      {
+        "answer": "Tool определяется с помощью декоратора @mcp.tool(), который inspects сигнатуру функции и docstring для автоматического построения JSON Schema.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 10.37,
+        "wall_s": 15.13,
+        "tok_s": 8.84,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.29,
+        "eval_count": 42,
+        "ram_mb": 4335.9,
+        "hits_sources": [
+          "02_api.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 5,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Указан декоратор @mcp.tool(), аннотации/сигнатура и docstring, а также автоматическая генерация JSON Schema — все ключев"
+      },
+      {
+        "answer": "\"name\", \"description\" и \"inputSchema\"",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 10.13,
+        "wall_s": 12.37,
+        "tok_s": 9.37,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.03,
+        "eval_count": 21,
+        "ram_mb": 4447.5,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "02_api.md",
+          "01_concepts.md"
+        ],
+        "id": 6,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Перечислены поля name, description, inputSchema, но упущено главное — что это список tools (объектов инструментов)."
+      },
+      {
+        "answer": "1. Client отправляет запрос initialize с версией протокола. 2. Сервер проверяет версию и отвечает результатом initialize. 3. Клиент отправляет уведомления/initialized для подтверждения. 4. Обе стороны переходят к нормальной работе.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 13.12,
+        "wall_s": 20.13,
+        "tok_s": 8.85,
+        "load_s": 0.01,
+        "prompt_eval_s": 11.04,
+        "eval_count": 62,
+        "ram_mb": 4561.9,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "04_lifecycle.md",
+          "02_api.md"
+        ],
+        "id": 7,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Все четыре шага совпадают: initialize, initialize result, notifications/initialized, переход к работе."
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 11.22,
+        "wall_s": 13.01,
+        "tok_s": 9.52,
+        "load_s": 0.01,
+        "prompt_eval_s": 9.12,
+        "eval_count": 17,
+        "ram_mb": 4678.0,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "05_security.md"
+        ],
+        "id": 8,
+        "kind": "normal",
+        "verdict": "incorrect",
+        "judge_reason": "Модель отказалась отвечать, хотя ожидаемый ответ содержит конкретные шаги (обнаружение сбоя, логирование, retry/backoff "
+      },
+      {
+        "answer": "Использовать функцию safe_path, которая разрешает путь относительно allowed_root и проверяет, что результирующий resolved путь находится внутри allowed_root.resolve(), чтобы заблокировать переход по папкам (например, ../../etc/passwd).",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 11.52,
+        "wall_s": 18.27,
+        "tok_s": 8.6,
+        "load_s": 0.01,
+        "prompt_eval_s": 9.4,
+        "eval_count": 58,
+        "ram_mb": 4790.1,
+        "hits_sources": [
+          "05_security.md",
+          "01_concepts.md",
+          "03_transports.md"
+        ],
+        "id": 9,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты safe_path, resolve и проверка нахождения внутри allowed_root, но не указаны is_relative_to и ValueError при вы"
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 14.41,
+        "wall_s": 16.14,
+        "tok_s": 9.82,
+        "load_s": 0.02,
+        "prompt_eval_s": 12.3,
+        "eval_count": 17,
+        "ram_mb": 4798.2,
+        "hits_sources": [
+          "02_api.md",
+          "01_concepts.md",
+          "01_concepts.md"
+        ],
+        "id": 10,
+        "kind": "trap",
+        "verdict": "correct_refusal",
+        "judge_reason": "Ожидался отказ из-за отсутствия данных; модель сообщила, что в контексте нет ответа."
+      }
+    ],
+    "aggregate": {
+      "total": 10,
+      "errors": 0,
+      "correct": 5,
+      "partial": 3,
+      "correct_refusal": 1,
+      "success": 6,
+      "ttft_cold_s": 2.27,
+      "ttft_warm_avg_s": 8.6,
+      "tok_s_avg": 10.06,
+      "ram_peak_mb": 4798.2
+    }
+  },
+  "4b-q4-plain": {
+    "config": {
+      "name": "4b-q4-plain",
+      "model": "qwen3.5:4b",
+      "ctx": 4096,
+      "template": "plain"
+    },
+    "questions": [
+      {
+        "answer": "MCP (Model Context Protocol) — это открытый стандарт протокола JSON-RPC, который позволяет приложениям на основе LLM подключаться к внешним источникам данных и инструментам. Эта система необходима для того, чтобы крупные языковые модели могли эффективно взаимодействовать с разнообразными вычислительными ресурсами и выполняться в различных сетевых условиях.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 11.0,
+        "wall_s": 19.68,
+        "tok_s": 8.64,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.89,
+        "eval_count": 75,
+        "ram_mb": 4914.4,
+        "hits_sources": [
+          "01_concepts.md",
+          "05_security.md",
+          "01_concepts.md"
+        ],
+        "id": 1,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны открытый стандарт JSON-RPC и подключение LLM к данным и инструментам, но упущена ключевая цель — решение п"
+      },
+      {
+        "answer": "Протокол MCP определяет три основных примитива: **tools** (функции, которые LLM может вызывать с аргументами), **resources** (данные для чтения по URI) и **prompts** (предопределённые шаблоны с типизированными аргументами). Один сервер может экспонировать любую комбинацию этих примитивов в зависимости от своих возможностей.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 11.02,
+        "wall_s": 21.62,
+        "tok_s": 8.31,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.93,
+        "eval_count": 88,
+        "ram_mb": 5028.3,
+        "hits_sources": [
+          "01_concepts.md",
+          "01_concepts.md",
+          "05_security.md"
+        ],
+        "id": 2,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ называет все три примитива: tools, resources, prompts, с корректными пояснениями."
+      },
+      {
+        "answer": "Выбор транспорта зависит от архитектуры: `stdio` подходит для локальных взаимодействий без аутентификации, тогда как `HTTP+SSE` необходим для удаленных серверов с множественными клиентами. Для последнего варианта критически важны аутентификация и возможность масштабирования, но это требует управления сетевой задержкой и переподключением.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 10.16,
+        "wall_s": 19.37,
+        "tok_s": 8.58,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.07,
+        "eval_count": 79,
+        "ram_mb": 5142.3,
+        "hits_sources": [
+          "03_transports.md",
+          "03_transports.md",
+          "05_security.md"
+        ],
+        "id": 3,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Упомянуты локальность stdio без auth и удалённость HTTP+SSE с multi-client, auth и network latency — все ключевые факты "
+      },
+      {
+        "answer": "Использовать `stdio` транспорта следует в следующих случаях: когда сервер и клиент работают на одной машине, когда важна простота настройки и не требуется аутентификация. Этот подход подходит для локальных сценариев, где отсутствуют потребности в распределенной поддержке или проверке авторизации пользователей.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 10.83,
+        "wall_s": 18.59,
+        "tok_s": 8.51,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.74,
+        "eval_count": 66,
+        "ram_mb": 5254.7,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 4,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ содержит все ключевые факты: одна машина, простота настройки, отсутствие аутентификации; дополнительно упомянут ло"
+      },
+      {
+        "answer": "Tool определяется в Python SDK как функция с сигнатурой типов и декоратором `@mcp.tool()`. Этот декоратор позволяет библиотеке автоматически генерировать JSON Schema на основе параметров функции и её документа.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 8.73,
+        "wall_s": 13.85,
+        "tok_s": 9.39,
+        "load_s": 0.01,
+        "prompt_eval_s": 6.66,
+        "eval_count": 48,
+        "ram_mb": 5367.3,
+        "hits_sources": [
+          "02_api.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 5,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Упомянуты @mcp.tool(), типизированная сигнатура и автогенерация JSON Schema; docstring явно не назван, но суть передана."
+      },
+      {
+        "answer": "Ответ на запрос `tools/list` содержит массив доступных инструментов, каждый из которых описывается своим именем, описанием и схемой входных параметров. Дополнительно клиент сервер может отправлять уведомление о том, что список изменений претерпел.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 8.51,
+        "wall_s": 14.03,
+        "tok_s": 9.61,
+        "load_s": 0.01,
+        "prompt_eval_s": 6.41,
+        "eval_count": 53,
+        "ram_mb": 5477.7,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "02_api.md",
+          "01_concepts.md"
+        ],
+        "id": 6,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ перечисляет те же ключевые факты: массив инструментов с именем, описанием и схемой входных параметров (inputSchema"
+      },
+      {
+        "answer": "Хендшейс `initialize` включает четыре шага: клиент отправляет запрос с версией и возможностями, сервер валидирует версию, отвечает результатами своих возможностей и версии, а затем клиент отправляет уведомление `initialized`. После этого обе стороны переходят к нормальной работе.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 11.73,
+        "wall_s": 18.15,
+        "tok_s": 9.37,
+        "load_s": 0.01,
+        "prompt_eval_s": 9.64,
+        "eval_count": 60,
+        "ram_mb": 5588.3,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "04_lifecycle.md",
+          "02_api.md"
+        ],
+        "id": 7,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Перечислены все четыре шага: initialize-запрос, ответ с возможностями/версией, notifications/initialized и переход к раб"
+      },
+      {
+        "answer": "Клиенту следует обработать ситуацию с перезацепкой соединения (reconnection) и повторными попытками связи, так как HTTP+SSE требует поддержания долгоживущего канала для получения сообщений. Кроме того, рекомендуется отправлять запросы к серверу через HTTP POST в случае необходимости.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 10.11,
+        "wall_s": 16.58,
+        "tok_s": 9.29,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.01,
+        "eval_count": 60,
+        "ram_mb": 5701.8,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "05_security.md"
+        ],
+        "id": 8,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты reconnection и retry, но отсутствуют обнаружение сбоя, логирование, backoff/fail и сброс state."
+      },
+      {
+        "answer": "Для защиты от атак типа путь-прохода необходимо использовать функции валидации, которые проверяют, что запрашиваемый ресурс остается внутри допустимого корневего каталога (как в примере `safe_path` из контекста 1). Это можно реализовать на уровне реализации MCP-инструментов, внедрив строгую проверку пути при каждом вызове функции.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 10.07,
+        "wall_s": 18.7,
+        "tok_s": 9.38,
+        "load_s": 0.01,
+        "prompt_eval_s": 7.97,
+        "eval_count": 81,
+        "ram_mb": 5813.6,
+        "hits_sources": [
+          "05_security.md",
+          "01_concepts.md",
+          "03_transports.md"
+        ],
+        "id": 9,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянут safe_path и проверка нахождения внутри корневого каталога, но отсутствуют ключевые детали: resolve, is_relative"
+      },
+      {
+        "answer": "В предоставленном контексте нет информации о количестве звёзд на репозитории MCP Python SDK в GitHub. Упоминаются только технические детали о том, как определяются инструменты (tools), структура протокола JSON-RPC и преимущества стандарта для подключения приложений к внешним источникам данных.",
+        "confidence": "",
+        "json_ok": true,
+        "ttft_s": 12.91,
+        "wall_s": 19.3,
+        "tok_s": 9.56,
+        "load_s": 0.01,
+        "prompt_eval_s": 10.81,
+        "eval_count": 61,
+        "ram_mb": 5816.4,
+        "hits_sources": [
+          "02_api.md",
+          "01_concepts.md",
+          "01_concepts.md"
+        ],
+        "id": 10,
+        "kind": "trap",
+        "verdict": "correct_refusal",
+        "judge_reason": "Ожидался отказ из-за отсутствия данных; модель корректно сообщила, что в контексте нет информации о звёздах."
+      }
+    ],
+    "aggregate": {
+      "total": 10,
+      "errors": 0,
+      "correct": 6,
+      "partial": 3,
+      "correct_refusal": 1,
+      "success": 7,
+      "ttft_cold_s": 11.0,
+      "ttft_warm_avg_s": 10.45,
+      "tok_s_avg": 9.06,
+      "ram_peak_mb": 5816.4
+    }
+  },
+  "4b-q4-cot": {
+    "config": {
+      "name": "4b-q4-cot",
+      "model": "qwen3.5:4b",
+      "ctx": 4096,
+      "template": "cot"
+    },
+    "questions": [
+      {
+        "answer": "MCP (Model Context Protocol) - это открытый стандарт, который определяет протокол на основе JSON-RPC для взаимодействия между клиентом (приложением LLM) и сервером (поставщиком инструментов или данных). Он нужен для того, чтобы позволять LLM-приложениям соединяться с внешними источниками данных и инструментами через три основных примитива: инструменты (tools), ресурсы (resources) и промпты (prompts). Протокол является перенососознательным и поддерживает различные транспортные слои, такие как stdio или HTTP+SSE.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 12.38,
+        "wall_s": 42.9,
+        "tok_s": 9.01,
+        "load_s": 0.01,
+        "prompt_eval_s": 10.29,
+        "eval_count": 275,
+        "ram_mb": 5932.1,
+        "hits_sources": [
+          "01_concepts.md",
+          "05_security.md",
+          "01_concepts.md"
+        ],
+        "id": 1,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны открытый стандарт JSON-RPC и подключение LLM к данным/инструментам, но упущена ключевая цель — решение про"
+      },
+      {
+        "answer": "Tools, Resources, Prompts",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 12.79,
+        "wall_s": 23.51,
+        "tok_s": 8.86,
+        "load_s": 0.01,
+        "prompt_eval_s": 10.68,
+        "eval_count": 95,
+        "ram_mb": 6054.0,
+        "hits_sources": [
+          "01_concepts.md",
+          "01_concepts.md",
+          "05_security.md"
+        ],
+        "id": 2,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ полностью совпадает с ожидаемым: перечислены все три примитива — Tools, Resources, Prompts."
+      },
+      {
+        "answer": "stdio подходит для работы на одной машине без необходимости аутентификации и при упоре на простоту настройки. HTTP+SSE необходим для удаленных серверов (задач балансировщика, контейнеров), так как он позволяет передавать сообщения через долговечное соединение SSE, но требует обязательной аутентификации клиентов.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 11.79,
+        "wall_s": 37.27,
+        "tok_s": 8.76,
+        "load_s": 0.02,
+        "prompt_eval_s": 9.69,
+        "eval_count": 223,
+        "ram_mb": 6170.4,
+        "hits_sources": [
+          "03_transports.md",
+          "03_transports.md",
+          "05_security.md"
+        ],
+        "id": 3,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты локальность stdio, отсутствие auth и удалённость HTTP+SSE с auth, но упущены латентность (минимум у stdio, net"
+      },
+      {
+        "answer": "Стоит использовать stdio транспорт, когда сервер работает на той же машине, что и клиент, а также когда важность простоты настройки выше и не требуется аутентификация.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 12.3,
+        "wall_s": 21.66,
+        "tok_s": 8.66,
+        "load_s": 0.01,
+        "prompt_eval_s": 10.18,
+        "eval_count": 81,
+        "ram_mb": 6289.3,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 4,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты локальный сервер, простота настройки и отсутствие аутентификации, но упущен ключевой факт про одного пользоват"
+      },
+      {
+        "answer": "Tool определяется с помощью декоратора @mcp.tool(), помещенного над функцией с типизированным сигнатурой.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 10.2,
+        "wall_s": 23.59,
+        "tok_s": 8.44,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.12,
+        "eval_count": 113,
+        "ram_mb": 6402.8,
+        "hits_sources": [
+          "02_api.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 5,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянут @mcp.tool() и типизированная сигнатура, но не сказано про docstring и генерацию JSON Schema."
+      },
+      {
+        "answer": "Название инструмента (name), его описание (description) и схема входных параметров (inputSchema).",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 10.75,
+        "wall_s": 24.61,
+        "tok_s": 8.59,
+        "load_s": 0.01,
+        "prompt_eval_s": 8.68,
+        "eval_count": 119,
+        "ram_mb": 6517.0,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "02_api.md",
+          "01_concepts.md"
+        ],
+        "id": 6,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ перечисляет те же поля (name, description, inputSchema), что и ожидаемый; отсутствие слова «список» не меняет сути"
+      },
+      {
+        "answer": "1. Client sends initialize request with protocol version.\\n2. Server validates the version and responds with initialize result.\\n3. Client sends notifications/initialized to confirm.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 13.63,
+        "wall_s": 25.9,
+        "tok_s": 8.64,
+        "load_s": 0.02,
+        "prompt_eval_s": 11.54,
+        "eval_count": 106,
+        "ram_mb": 6631.6,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "04_lifecycle.md",
+          "02_api.md"
+        ],
+        "id": 7,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Перечислены 3 из 4 шагов (initialize, initialize result, notifications/initialized), но упущен финальный шаг — переход к"
+      },
+      {
+        "answer": "Клиент должен обрабатывать возможные проблемы соединения (например, таймаут или разрыв потока SSE), так как это критично для транспорта HTTP+SSE на удаленных серверах согласно контексту.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 11.55,
+        "wall_s": 27.77,
+        "tok_s": 8.7,
+        "load_s": 0.01,
+        "prompt_eval_s": 9.46,
+        "eval_count": 141,
+        "ram_mb": 6749.0,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "05_security.md"
+        ],
+        "id": 8,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянута обработка сбоев соединения (таймаут, разрыв SSE), но отсутствуют ключевые шаги: логирование, retry/backoff или"
+      },
+      {
+        "answer": "Проблема защиты от path traversal рассматривается в контексте источников. Для инструментов, работающих с файловой системой, рекомендуется использовать функцию safe_path, которая нормализует путь с учетом разрешенного корня и проверяет, что полученный целевой путь относится к этому корню (target.is_relative_to(allowed_root.resolve())). Если проверка не проходит, вызывается ошибка ValueError.",
+        "confidence": "medium",
+        "json_ok": true,
+        "ttft_s": 11.68,
+        "wall_s": 29.06,
+        "tok_s": 8.64,
+        "load_s": 0.01,
+        "prompt_eval_s": 9.59,
+        "eval_count": 150,
+        "ram_mb": 6865.4,
+        "hits_sources": [
+          "05_security.md",
+          "01_concepts.md",
+          "03_transports.md"
+        ],
+        "id": 9,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Упомянуты safe_path, resolve, is_relative_to и ValueError при выходе за пределы корня — все ключевые факты ожидаемого от"
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 14.71,
+        "wall_s": 31.37,
+        "tok_s": 8.71,
+        "load_s": 0.01,
+        "prompt_eval_s": 12.63,
+        "eval_count": 145,
+        "ram_mb": 6869.1,
+        "hits_sources": [
+          "02_api.md",
+          "01_concepts.md",
+          "01_concepts.md"
+        ],
+        "id": 10,
+        "kind": "trap",
+        "verdict": "correct_refusal",
+        "judge_reason": "Ожидался отказ из-за отсутствия данных; модель сообщила, что в контексте нет ответа."
+      }
+    ],
+    "aggregate": {
+      "total": 10,
+      "errors": 0,
+      "correct": 3,
+      "partial": 6,
+      "correct_refusal": 1,
+      "success": 4,
+      "ttft_cold_s": 12.38,
+      "ttft_warm_avg_s": 12.16,
+      "tok_s_avg": 8.7,
+      "ram_peak_mb": 6869.1
+    }
+  },
+  "4b-q4-fewshot": {
+    "config": {
+      "name": "4b-q4-fewshot",
+      "model": "qwen3.5:4b",
+      "ctx": 4096,
+      "template": "fewshot"
+    },
+    "questions": [
+      {
+        "answer": "MCP (Model Context Protocol) - это открытый стандарт, который позволяет приложениям для LLM подключаться к внешним источникам данных и инструментам. Он нужен для определения JSON-RPC протокола между клиентом (приложением LLM) и сервером (поставщиком инструментов), обеспечивая возможность получения данных, вызова функций и использования промптов.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 14.55,
+        "wall_s": 24.6,
+        "tok_s": 8.56,
+        "load_s": 0.01,
+        "prompt_eval_s": 12.45,
+        "eval_count": 86,
+        "ram_mb": 6989.9,
+        "hits_sources": [
+          "01_concepts.md",
+          "05_security.md",
+          "01_concepts.md"
+        ],
+        "id": 1,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны открытый стандарт, JSON-RPC и подключение LLM к данным и инструментам, но упущена ключевая цель — решение "
+      },
+      {
+        "answer": "инструменты (tools), ресурсы (resources) и промпты (prompts)",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 15.16,
+        "wall_s": 18.42,
+        "tok_s": 9.2,
+        "load_s": 0.01,
+        "prompt_eval_s": 13.08,
+        "eval_count": 30,
+        "ram_mb": 7107.9,
+        "hits_sources": [
+          "01_concepts.md",
+          "01_concepts.md",
+          "05_security.md"
+        ],
+        "id": 2,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ содержит все три примитива: tools, resources, prompts, с корректным русским переводом."
+      },
+      {
+        "answer": "stdio подходит для одного сервера на одной машине с простым развертыванием без аутентификации, в то время как HTTP+SSE используется для удаленных серверов при работе с разными пользователями или контейнерами, требуя аутентификации.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 13.55,
+        "wall_s": 21.24,
+        "tok_s": 8.85,
+        "load_s": 0.01,
+        "prompt_eval_s": 11.47,
+        "eval_count": 68,
+        "ram_mb": 7224.0,
+        "hits_sources": [
+          "03_transports.md",
+          "03_transports.md",
+          "05_security.md"
+        ],
+        "id": 3,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты локальность/удалённость, auth и multi-client, но упущены латентность (минимум vs network latency) и single cli"
+      },
+      {
+        "answer": "Стоит использовать stdio, когда сервер работает на той же машине, что и клиент, когда важна простота настройки, а также когда не требуется аутентификация.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 14.03,
+        "wall_s": 19.29,
+        "tok_s": 8.95,
+        "load_s": 0.01,
+        "prompt_eval_s": 11.93,
+        "eval_count": 47,
+        "ram_mb": 7340.1,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 4,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты та же машина, простота настройки и отсутствие аутентификации, но упущен ключевой факт «один пользователь»."
+      },
+      {
+        "answer": "{\"answer\": \"Используя декоратор @mcp.tool()\", confidence\": \"high\"}",
+        "confidence": "",
+        "json_ok": false,
+        "ttft_s": 12.38,
+        "wall_s": 14.65,
+        "tok_s": 9.25,
+        "load_s": 0.01,
+        "prompt_eval_s": 10.28,
+        "eval_count": 21,
+        "ram_mb": 7455.9,
+        "hits_sources": [
+          "02_api.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 5,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянут только декоратор @mcp.tool(), но упущены аннотации, docstring и генерация JSON Schema."
+      },
+      {
+        "answer": "Название инструмента, описание и входную схему",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 12.5,
+        "wall_s": 14.95,
+        "tok_s": 8.61,
+        "load_s": 0.01,
+        "prompt_eval_s": 10.42,
+        "eval_count": 21,
+        "ram_mb": 7569.2,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "02_api.md",
+          "01_concepts.md"
+        ],
+        "id": 6,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ перечисляет те же поля: название (name), описание (description) и входную схему (inputSchema); смысл совпадает с о"
+      },
+      {
+        "answer": "1. Client sends initialize request with protocol version.\n2. Server validates the version and responds with initialize result.\n3. Client sends notifications/initialized to confirm.\n4. Both sides proceed to normal operation.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 16.71,
+        "wall_s": 22.92,
+        "tok_s": 8.86,
+        "load_s": 0.01,
+        "prompt_eval_s": 14.64,
+        "eval_count": 55,
+        "ram_mb": 7683.1,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "04_lifecycle.md",
+          "02_api.md"
+        ],
+        "id": 7,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Все четыре шага совпадают: initialize, initialize result, notifications/initialized, переход к обычной работе."
+      },
+      {
+        "answer": "Необходимо обрабатывать перерывы соединения и необходимость повторного подключения из-за увеличения задержки сети и требований к восстановлению соединения.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 13.73,
+        "wall_s": 18.69,
+        "tok_s": 8.68,
+        "load_s": 0.01,
+        "prompt_eval_s": 11.64,
+        "eval_count": 43,
+        "ram_mb": 7685.5,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "05_security.md"
+        ],
+        "id": 8,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуто восстановление соединения/retry, но нет обнаружения сбоя, логирования, backoff/fail и сброса state."
+      },
+      {
+        "answer": "Использовать функцию safe_path, которая проверяет, находится ли целевой путь внутри разрешенного корня с помощью метода is_relative_to, и блокирует любые попытки выхода за пределы допустимой области (например, ../../etc/passwd).",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 14.24,
+        "wall_s": 21.63,
+        "tok_s": 8.4,
+        "load_s": 0.01,
+        "prompt_eval_s": 12.15,
+        "eval_count": 62,
+        "ram_mb": 7800.7,
+        "hits_sources": [
+          "05_security.md",
+          "01_concepts.md",
+          "03_transports.md"
+        ],
+        "id": 9,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты safe_path и is_relative_to, но не указаны resolve и обработка ValueError при выходе за пределы."
+      },
+      {
+        "answer": "Не указано в контексте",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 16.49,
+        "wall_s": 18.28,
+        "tok_s": 9.53,
+        "load_s": 0.02,
+        "prompt_eval_s": 14.39,
+        "eval_count": 17,
+        "ram_mb": 7855.3,
+        "hits_sources": [
+          "02_api.md",
+          "01_concepts.md",
+          "01_concepts.md"
+        ],
+        "id": 10,
+        "kind": "trap",
+        "verdict": "correct_refusal",
+        "judge_reason": "Ожидался отказ из-за отсутствия данных; модель сообщила, что информация не указана в контексте."
+      }
+    ],
+    "aggregate": {
+      "total": 10,
+      "errors": 0,
+      "correct": 3,
+      "partial": 6,
+      "correct_refusal": 1,
+      "success": 4,
+      "ttft_cold_s": 14.55,
+      "ttft_warm_avg_s": 14.31,
+      "tok_s_avg": 8.89,
+      "ram_peak_mb": 7855.3
+    }
+  },
+  "4b-q8-json": {
+    "config": {
+      "name": "4b-q8-json",
+      "model": "qwen3.5:4b-q8_0",
+      "ctx": 4096,
+      "template": "json"
+    },
+    "questions": [
+      {
+        "answer": "MCP (Model Context Protocol) — это открытый стандарт, который позволяет приложениям для языковых моделей (LLM) подключаться к внешним источникам данных и инструментам.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 25.11,
+        "wall_s": 32.94,
+        "tok_s": 6.27,
+        "load_s": 3.49,
+        "prompt_eval_s": 19.55,
+        "eval_count": 49,
+        "ram_mb": 5624.6,
+        "hits_sources": [
+          "01_concepts.md",
+          "05_security.md",
+          "01_concepts.md"
+        ],
+        "id": 1,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны открытый стандарт и подключение LLM к данным и инструментам, но упущены JSON-RPC и решение проблемы дублир"
+      },
+      {
+        "answer": "Tools, Resources, Prompts",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 20.7,
+        "wall_s": 23.26,
+        "tok_s": 7.07,
+        "load_s": 0.01,
+        "prompt_eval_s": 18.62,
+        "eval_count": 18,
+        "ram_mb": 5739.0,
+        "hits_sources": [
+          "01_concepts.md",
+          "01_concepts.md",
+          "05_security.md"
+        ],
+        "id": 2,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ полностью совпадает с ожидаемым: перечислены все три примитива — Tools, Resources, Prompts."
+      },
+      {
+        "answer": "stdio используется, когда сервер и клиент на одной машине, важна простота настройки и не требуется аутентификация. HTTP+SSE предназначен для удаленных серверов (разные машины, за балансировщиком нагрузки, в контейнерах) и требует аутентификации.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 18.26,
+        "wall_s": 29.58,
+        "tok_s": 6.28,
+        "load_s": 0.01,
+        "prompt_eval_s": 16.19,
+        "eval_count": 71,
+        "ram_mb": 5852.4,
+        "hits_sources": [
+          "03_transports.md",
+          "03_transports.md",
+          "05_security.md"
+        ],
+        "id": 3,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны локальность stdio, отсутствие auth и удалённость HTTP+SSE с auth, но упущены латентность (минимум у stdio,"
+      },
+      {
+        "answer": "When the server runs on the same machine as the client, when setup simplicity matters, and when no authentication is required.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 19.16,
+        "wall_s": 24.49,
+        "tok_s": 6.58,
+        "load_s": 0.01,
+        "prompt_eval_s": 17.06,
+        "eval_count": 35,
+        "ram_mb": 5966.2,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 4,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты та же машина, простота setup и отсутствие auth, но упущен важный фактор — один пользователь."
+      },
+      {
+        "answer": "Тool определяется с помощью декоратора @mcp.tool(), где mcp является экземпляром MCPServer.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 16.4,
+        "wall_s": 21.67,
+        "tok_s": 6.46,
+        "load_s": 0.01,
+        "prompt_eval_s": 14.31,
+        "eval_count": 34,
+        "ram_mb": 6079.4,
+        "hits_sources": [
+          "02_api.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 5,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Указан декоратор @mcp.tool() и экземпляр MCPServer, но упущены аннотации, docstring и генерация JSON Schema."
+      },
+      {
+        "answer": "На ответ в массиве инструментов (tools), где каждый элемент включает имя инструмента (name), описание (description) и схему входных данных (inputSchema).",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 16.72,
+        "wall_s": 23.44,
+        "tok_s": 6.41,
+        "load_s": 0.01,
+        "prompt_eval_s": 14.65,
+        "eval_count": 43,
+        "ram_mb": 6190.8,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "02_api.md",
+          "01_concepts.md"
+        ],
+        "id": 6,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ перечисляет все три поля: name, description, inputSchema, и указывает, что это список tools."
+      },
+      {
+        "answer": "1. Client sends initialize request with protocol version. 2. Server validates the version and responds with initialize result. 3. Client sends notifications/initialized to confirm. 4. Both sides proceed to normal operation.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 21.79,
+        "wall_s": 30.52,
+        "tok_s": 6.3,
+        "load_s": 0.01,
+        "prompt_eval_s": 19.72,
+        "eval_count": 55,
+        "ram_mb": 6305.8,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "04_lifecycle.md",
+          "02_api.md"
+        ],
+        "id": 7,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Все четыре шага совпадают: initialize, initialize result, notifications/initialized, переход к обычной работе."
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 18.3,
+        "wall_s": 20.7,
+        "tok_s": 7.1,
+        "load_s": 0.01,
+        "prompt_eval_s": 16.21,
+        "eval_count": 17,
+        "ram_mb": 6421.3,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "05_security.md"
+        ],
+        "id": 8,
+        "kind": "normal",
+        "verdict": "incorrect",
+        "judge_reason": "Модель отказалась отвечать, хотя ожидаемый ответ существует и содержит конкретные шаги."
+      },
+      {
+        "answer": "Чтобы защититься от path traversal, необходимо использовать функцию безопасной обработки пути (safe_path), которая разрешает запрашиваемый путь относительно допустимого корня и проверяет, не является ли конечный адрес относительным к разрешенному корню.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 19.11,
+        "wall_s": 29.2,
+        "tok_s": 6.35,
+        "load_s": 0.01,
+        "prompt_eval_s": 17.02,
+        "eval_count": 64,
+        "ram_mb": 6533.3,
+        "hits_sources": [
+          "05_security.md",
+          "01_concepts.md",
+          "03_transports.md"
+        ],
+        "id": 9,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянут safe_path и проверка относительности к корню, но не указаны resolve + is_relative_to и ValueError при выходе за"
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 23.97,
+        "wall_s": 26.36,
+        "tok_s": 7.13,
+        "load_s": 0.01,
+        "prompt_eval_s": 21.91,
+        "eval_count": 17,
+        "ram_mb": 6542.6,
+        "hits_sources": [
+          "02_api.md",
+          "01_concepts.md",
+          "01_concepts.md"
+        ],
+        "id": 10,
+        "kind": "trap",
+        "verdict": "correct_refusal",
+        "judge_reason": "Ожидался отказ из-за отсутствия данных; модель сообщила, что в контексте нет ответа."
+      }
+    ],
+    "aggregate": {
+      "total": 10,
+      "errors": 0,
+      "correct": 3,
+      "partial": 5,
+      "correct_refusal": 1,
+      "success": 4,
+      "ttft_cold_s": 25.11,
+      "ttft_warm_avg_s": 19.38,
+      "tok_s_avg": 6.6,
+      "ram_peak_mb": 6542.6
+    }
+  },
+  "9b-q4-json": {
+    "config": {
+      "name": "9b-q4-json",
+      "model": "qwen3.5:9b",
+      "ctx": 4096,
+      "template": "json"
+    },
+    "questions": [
+      {
+        "answer": "MCP (Model Context Protocol) — это открытый стандарт, позволяющий приложениям с большими языковыми моделями (LLM) подключаться к внешним источникам данных и инструментам. Он определяет протокол на основе JSON-RPC между клиентом (приложением с LLM) и сервером (провайдером инструментов). Протокол предназначен для работы поверх любого транспорта (stdio, HTTP+SSE или других), обеспечивая унифицированный интерфейс для доступа к ресурсам и функциям.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 32.03,
+        "wall_s": 54.69,
+        "tok_s": 4.99,
+        "load_s": 9.54,
+        "prompt_eval_s": 20.43,
+        "eval_count": 113,
+        "ram_mb": 6983.7,
+        "hits_sources": [
+          "01_concepts.md",
+          "05_security.md",
+          "01_concepts.md"
+        ],
+        "id": 1,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Верно указаны открытый стандарт, JSON-RPC, подключение LLM к данным и инструментам, но упущена ключевая цель — решение п"
+      },
+      {
+        "answer": "Протокол MCP определяет три примитива: Tools (функции, которые LLM может вызывать с аргументами, возвращая результаты), Resources (данные, которые LLM может читать по URI) и Prompts (предварительно написанные шаблоны с типизированными аргументами).",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 21.69,
+        "wall_s": 37.32,
+        "tok_s": 4.99,
+        "load_s": 0.01,
+        "prompt_eval_s": 19.6,
+        "eval_count": 78,
+        "ram_mb": 7100.3,
+        "hits_sources": [
+          "01_concepts.md",
+          "01_concepts.md",
+          "05_security.md"
+        ],
+        "id": 2,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ называет все три примитива: Tools, Resources, Prompts, и корректно их описывает."
+      },
+      {
+        "answer": "stdio используется, когда сервер работает на том же компьютере, что и клиент, важна простота настройки и не требуется аутентификация. HTTP+SSE используется для удаленных серверов (разных машин, за балансировщиками нагрузки или в контейнерах), поддерживает аутентификацию и авторизацию, но имеет задержку сети и требует обработки повторного подключения.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 19.52,
+        "wall_s": 37.95,
+        "tok_s": 4.94,
+        "load_s": 0.01,
+        "prompt_eval_s": 17.44,
+        "eval_count": 91,
+        "ram_mb": 7215.6,
+        "hits_sources": [
+          "03_transports.md",
+          "03_transports.md",
+          "05_security.md"
+        ],
+        "id": 3,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Указаны локальность stdio, отсутствие auth, удалённость HTTP+SSE, network latency и auth; упущен только multi-client/sin"
+      },
+      {
+        "answer": "Использовать stdio следует, когда сервер работает на том же компьютере, что и клиент, когда важна простота настройки и когда аутентификация не требуется.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 20.4,
+        "wall_s": 29.76,
+        "tok_s": 4.92,
+        "load_s": 0.01,
+        "prompt_eval_s": 18.34,
+        "eval_count": 46,
+        "ram_mb": 7330.0,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 4,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Совпадают все ключевые факты: та же машина, простота настройки, отсутствие аутентификации; упущен лишь второстепенный пу"
+      },
+      {
+        "answer": "Для определения tool в Python SDK используется декоратор @mcp.tool().",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 17.63,
+        "wall_s": 22.96,
+        "tok_s": 5.07,
+        "load_s": 0.01,
+        "prompt_eval_s": 15.52,
+        "eval_count": 27,
+        "ram_mb": 7443.5,
+        "hits_sources": [
+          "02_api.md",
+          "04_lifecycle.md",
+          "04_lifecycle.md"
+        ],
+        "id": 5,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянут декоратор @mcp.tool(), но упущены аннотации, docstring и генерация JSON Schema."
+      },
+      {
+        "answer": "Ответ содержит имя инструмента (name), его описание (description) и схему ввода (inputSchema).",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 17.92,
+        "wall_s": 24.1,
+        "tok_s": 5.02,
+        "load_s": 0.01,
+        "prompt_eval_s": 15.82,
+        "eval_count": 31,
+        "ram_mb": 7554.7,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "02_api.md",
+          "01_concepts.md"
+        ],
+        "id": 6,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Ответ перечисляет те же поля (name, description, inputSchema), что и ожидаемый; отсутствие слова «список» не меняет сути"
+      },
+      {
+        "answer": "Шаги.initialize handshake следующие:\n1. Клиент отправляет запрос initialize с версией протокола.\n2. Сервер проверяет версию и отвечает результатом запроса initialize.\n3. Клиент отправляет уведомления/initialized для подтверждения.\n4. Обе стороны переходят к нормальной работе.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 23.2,
+        "wall_s": 38.03,
+        "tok_s": 4.86,
+        "load_s": 0.01,
+        "prompt_eval_s": 21.13,
+        "eval_count": 72,
+        "ram_mb": 7669.9,
+        "hits_sources": [
+          "04_lifecycle.md",
+          "04_lifecycle.md",
+          "02_api.md"
+        ],
+        "id": 7,
+        "kind": "normal",
+        "verdict": "correct",
+        "judge_reason": "Все четыре шага совпадают с ожидаемым: initialize, initialize result, notifications/initialized, переход к работе."
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 19.78,
+        "wall_s": 22.97,
+        "tok_s": 5.34,
+        "load_s": 0.01,
+        "prompt_eval_s": 17.72,
+        "eval_count": 17,
+        "ram_mb": 7786.0,
+        "hits_sources": [
+          "03_transports.md",
+          "04_lifecycle.md",
+          "05_security.md"
+        ],
+        "id": 8,
+        "kind": "normal",
+        "verdict": "incorrect",
+        "judge_reason": "Модель отказалась отвечать, хотя ожидаемый ответ содержит конкретные шаги (обнаружение сбоя, логирование, retry/backoff "
+      },
+      {
+        "answer": "Защититься от path traversal необходимо через валидацию входов для инструментов файловой системы. Использовать следует функцию safe_path, которая разрешает доступ только к путям внутри заданного корня (allowed_root). Если целевой путь не является относительно разрешенного корня, выбрасывается ValueError.",
+        "confidence": "high",
+        "json_ok": true,
+        "ttft_s": 20.5,
+        "wall_s": 35.61,
+        "tok_s": 4.97,
+        "load_s": 0.01,
+        "prompt_eval_s": 18.41,
+        "eval_count": 75,
+        "ram_mb": 7898.1,
+        "hits_sources": [
+          "05_security.md",
+          "01_concepts.md",
+          "03_transports.md"
+        ],
+        "id": 9,
+        "kind": "normal",
+        "verdict": "partial",
+        "judge_reason": "Упомянуты safe_path, allowed_root и ValueError, но отсутствует ключевой факт: resolve + is_relative_to как способ провер"
+      },
+      {
+        "answer": "В контексте нет ответа",
+        "confidence": "unknown",
+        "json_ok": true,
+        "ttft_s": 25.38,
+        "wall_s": 28.52,
+        "tok_s": 5.44,
+        "load_s": 0.01,
+        "prompt_eval_s": 23.3,
+        "eval_count": 17,
+        "ram_mb": 7908.9,
+        "hits_sources": [
+          "02_api.md",
+          "01_concepts.md",
+          "01_concepts.md"
+        ],
+        "id": 10,
+        "kind": "trap",
+        "verdict": "correct_refusal",
+        "judge_reason": "Ожидался отказ из-за отсутствия данных; модель сообщила, что в контексте нет ответа."
+      }
+    ],
+    "aggregate": {
+      "total": 10,
+      "errors": 0,
+      "correct": 5,
+      "partial": 3,
+      "correct_refusal": 1,
+      "success": 6,
+      "ttft_cold_s": 32.03,
+      "ttft_warm_avg_s": 20.67,
+      "tok_s_avg": 5.05,
+      "ram_peak_mb": 7908.9
+    }
+  }
+}
