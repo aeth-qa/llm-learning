@@ -40,7 +40,7 @@ function App() {
 
   return (
     <div className="app">
-      <h1>AI Notes</h1>
+      <h1>AI Notes v2</h1>
       <form onSubmit={onSubmit}>
         <input
           type="text"
