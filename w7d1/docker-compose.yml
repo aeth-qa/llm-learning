@@ -11,7 +11,7 @@ services:
   caddy:
     build:
       context: .
-      dockerfile: Caddy.Dockerfile
+      dockerfile: Caddy.dockerfile
     restart: unless-stopped
     ports:
       - "80:80"
