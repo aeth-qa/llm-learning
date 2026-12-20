@@ -192,7 +192,6 @@ export default function App() {
                   boxSizing: 'border-box', fontFamily: 'system-ui', textAlign: 'left' }}>
       <h1>AI Notes</h1>
 
-      {/* wife-mode toggle (справа) */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
           <span>Режим жены</span>
@@ -201,7 +200,6 @@ export default function App() {
         </label>
       </div>
 
-      {/* tabs */}
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #ddd', marginBottom: 16 }}>
         <button style={tabStyle('create')} onClick={() => setTab('create')}>Создать</button>
         <button style={tabStyle('history')} onClick={() => setTab('history')}>История ({noteCount})</button>
@@ -214,16 +212,20 @@ export default function App() {
       {tab === 'create' && (
         <>
           {daily && (
-            <section style={{ ...sectionStyle, background: '#fafafa' }}>
-              <h2>Заметка дня</h2>
+            <section style={{ ...sectionStyle, background: '#fafafa', color: '#1a1a1a' }}>
+              <h2 style={{ color: '#1a1a1a' }}>Заметка дня</h2>
               {dailyLoading && <p>Загружаю…</p>}
-              {daily.note && (
-                <div style={{ marginBottom: 8 }}>
-                  <strong>#{daily.note.id} {daily.note.title}</strong>
-                  <div style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{daily.note.text}</div>
-                </div>
+              {daily.note ? (
+                <>
+                  <div style={{ marginBottom: 8 }}>
+                    <strong>#{daily.note.id} {daily.note.title}</strong>
+                    <div style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{daily.note.text}</div>
+                  </div>
+                  {wifeMode && <div style={commentStyle}>{daily.comment}</div>}
+                </>
+              ) : (
+                <p style={{ color: '#1a1a1a' }}>Заметок пока нет. Создайте первую!</p>
               )}
-              <div style={commentStyle}>{daily.comment}</div>
             </section>
           )}
 
