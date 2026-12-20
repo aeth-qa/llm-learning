@@ -6,7 +6,6 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from openai import OpenAI
 
 from db import init_db
 from notes import (create_note, list_notes, get_note,
@@ -35,12 +34,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-client = OpenAI(
-    api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url="https://api.deepseek.com",
-    timeout=60.0,
-)
-MODEL = "deepseek-chat"
+from llm_client import call_llm, MODEL
 
 
 @app.on_event("startup")
@@ -54,6 +48,7 @@ def startup():
 # ─── AI /ask ────────────────────────────────────────────────
 class AskRequest(BaseModel):
     question: str
+    force_fail: bool = False
 
 
 class AskResponse(BaseModel):
@@ -71,6 +66,10 @@ def ask(req: AskRequest, request: Request):
     limits.check_rate(request)
     limits.check_budget()
 
+    if req.force_fail:
+        # тест: симулировать отказ LLM
+        raise HTTPException(503, "LLM unavailable: forced failure (test)")
+
     cached = cache.get("/ask", req.question)
     if cached:
         log_llm_call(endpoint="/ask", model=MODEL, prompt_tokens=0,
@@ -79,12 +78,8 @@ def ask(req: AskRequest, request: Request):
 
     t0 = time.time()
     try:
-        resp = client.chat.completions.create(
-            model=MODEL,
-            messages=[{"role": "user", "content": req.question}],
-            temperature=0.0,
-            max_tokens=1000,
-        )
+        resp = call_llm([{"role": "user", "content": req.question}],
+                        max_tokens=1000)
         latency_ms = int((time.time() - t0) * 1000)
         u = resp.usage
         log_llm_call(endpoint="/ask", model=MODEL,

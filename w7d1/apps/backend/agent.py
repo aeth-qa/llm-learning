@@ -1,20 +1,12 @@
 # apps/backend/agent.py
 import json
 import os
-from openai import OpenAI
 
 from tools import TOOLS_SCHEMA, TOOLS_MAP
 from metrics import log_llm_call
 import time
 
-
-client = OpenAI(
-    api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url="https://api.deepseek.com",
-    timeout=60.0,
-)
-MODEL = "deepseek-chat"
-MAX_ITERATIONS = 8
+from llm_client import call_llm, MODEL
 
 SYSTEM_PROMPT = """Ты — AI-помощник сервиса заметок. Пользователь общается с тобой на русском.
 
@@ -71,39 +63,31 @@ def run_agent(user_message: str) -> dict:
     for iteration in range(1, MAX_ITERATIONS + 1):
         t0 = time.time()
         try:
-            resp = client.chat.completions.create(
-                model=MODEL,
-                messages=messages,
-                tools=TOOLS_SCHEMA,
-                tool_choice="auto",
-                temperature=0.0,
-                max_tokens=1000,
-            )
+            resp = call_llm(messages, tools=TOOLS_SCHEMA, tool_choice="auto",
+                            max_tokens=1000)
             latency_ms = int((time.time() - t0) * 1000)
             u = resp.usage
-            log_llm_call(
-                endpoint="/agent",
-                model=MODEL,
-                prompt_tokens=u.prompt_tokens,
-                completion_tokens=u.completion_tokens,
-                latency_ms=latency_ms,
-                tool_calls_count=0,  # заполним ниже
-            )
+            log_llm_call(endpoint="/agent", model=MODEL,
+                         prompt_tokens=u.prompt_tokens,
+                         completion_tokens=u.completion_tokens,
+                         latency_ms=latency_ms)
         except Exception as e:
             latency_ms = int((time.time() - t0) * 1000)
             log_llm_call(endpoint="/agent", model=MODEL, prompt_tokens=0,
                          completion_tokens=0, latency_ms=latency_ms,
                          error=f"{type(e).__name__}: {str(e)[:200]}")
-            raise
+            return {
+                "answer": "Сервис временно недоступен (LLM не отвечает). Попробуйте позже.",
+                "tool_calls": [],
+                "iterations": iteration,
+                "error": f"{type(e).__name__}",
+            }
 
         choice = resp.choices[0]
         msg = choice.message
 
         if choice.finish_reason == "tool_calls" and msg.tool_calls:
             n_calls = len(msg.tool_calls)
-            # перезаписать последнюю запись с правильным tool_calls_count
-            # (проще — обновить, но чтобы не усложнять: логируем ещё раз нет,
-            #  вместо этого — просто вызовем UPDATE через metrics)
             from db import get_conn
             with get_conn() as conn:
                 conn.execute(
