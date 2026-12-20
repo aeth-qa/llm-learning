@@ -3,15 +3,16 @@ import os
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from openai import OpenAI
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
 
 from db import init_db
 from notes import (create_note, list_notes, get_note,
                    update_note, delete_note, count_notes)
+from agent import run_agent
+
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
@@ -117,3 +118,13 @@ def http_delete_note(note_id: int):
     if not ok:
         raise HTTPException(404, "note not found")
     return {"deleted": True}
+
+
+# ─── Agent ─────────────────────────────────────────────────
+class AgentRequest(BaseModel):
+    message: str = Field(..., min_length=1)
+
+
+@app.post("/agent")
+def http_agent(req: AgentRequest):
+    return run_agent(req.message)
