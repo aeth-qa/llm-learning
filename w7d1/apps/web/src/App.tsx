@@ -20,6 +20,17 @@ interface MetricsSummary {
 
 type Tab = 'create' | 'history' | 'stats';
 
+const commentStyle: React.CSSProperties = {
+  marginTop: 8,
+  padding: '10px 12px',
+  background: '#fff3cd',
+  borderLeft: '4px solid #e6a817',
+  borderRadius: 6,
+  fontSize: 15,
+  color: '#2a2a2a',
+  lineHeight: 1.45,
+};
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('create');
   const [wifeMode, setWifeMode] = useState(false);
@@ -31,12 +42,10 @@ export default function App() {
   const [metrics, setMetrics] = useState<MetricsSummary | null>(null);
   const [noteCount, setNoteCount] = useState(0);
 
-  // create form
   const [newTitle, setNewTitle] = useState('');
   const [newText, setNewText] = useState('');
   const [newTags, setNewTags] = useState('');
 
-  // agent
   const [question, setQuestion] = useState('');
   const [agentAnswer, setAgentAnswer] = useState('');
   const [agentLoading, setAgentLoading] = useState(false);
@@ -162,23 +171,35 @@ export default function App() {
     finally { setAgentLoading(false); }
   }
 
-  const tabStyle = (t: Tab) => ({
+  const tabStyle = (t: Tab): React.CSSProperties => ({
     padding: '8px 16px', cursor: 'pointer',
     borderBottom: tab === t ? '2px solid #007bff' : '2px solid transparent',
     fontWeight: tab === t ? 600 : 400,
     background: 'none', border: 'none', fontSize: 16,
-  } as React.CSSProperties);
+  });
+
+  const sectionStyle: React.CSSProperties = {
+    width: '100%',
+    boxSizing: 'border-box',
+    padding: 16,
+    border: '1px solid #ddd',
+    borderRadius: 8,
+    marginBottom: 16,
+  };
 
   return (
-    <div style={{ maxWidth: 900, margin: '20px auto', padding: 20, fontFamily: 'system-ui' }}>
+    <div style={{ width: '100%', maxWidth: 900, margin: '20px auto', padding: 20,
+                  boxSizing: 'border-box', fontFamily: 'system-ui', textAlign: 'left' }}>
       <h1>AI Notes</h1>
 
-      {/* wife-mode toggle */}
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, cursor: 'pointer' }}>
-        <input type="checkbox" checked={wifeMode}
-               onChange={(e) => setWifeMode(e.target.checked)} />
-        <span>Режим жены (саркастичные комментарии к заметкам)</span>
-      </label>
+      {/* wife-mode toggle (справа) */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+          <span>Режим жены</span>
+          <input type="checkbox" checked={wifeMode}
+                 onChange={(e) => setWifeMode(e.target.checked)} />
+        </label>
+      </div>
 
       {/* tabs */}
       <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid #ddd', marginBottom: 16 }}>
@@ -193,8 +214,7 @@ export default function App() {
       {tab === 'create' && (
         <>
           {daily && (
-            <section style={{ marginBottom: 24, padding: 16, border: '1px solid #ddd',
-                              borderRadius: 8, background: '#fafafa' }}>
+            <section style={{ ...sectionStyle, background: '#fafafa' }}>
               <h2>Заметка дня</h2>
               {dailyLoading && <p>Загружаю…</p>}
               {daily.note && (
@@ -203,27 +223,30 @@ export default function App() {
                   <div style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{daily.note.text}</div>
                 </div>
               )}
-              <div style={{ padding: 10, background: '#fff8e1', borderRadius: 6,
-                            fontStyle: 'italic' }}>{daily.comment}</div>
+              <div style={commentStyle}>{daily.comment}</div>
             </section>
           )}
 
-          <section style={{ marginBottom: 24, padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
+          <section style={sectionStyle}>
             <h2>Новая заметка</h2>
             <form onSubmit={createNote}>
               <input type="text" value={newTitle} onChange={(e) => setNewTitle(e.target.value)}
-                     placeholder="Заголовок" style={{ width: '100%', padding: 10, marginBottom: 8, fontSize: 16 }} />
+                     placeholder="Заголовок"
+                     style={{ width: '100%', boxSizing: 'border-box', padding: 10,
+                              marginBottom: 8, fontSize: 16 }} />
               <textarea value={newText} onChange={(e) => setNewText(e.target.value)}
                         placeholder="Текст заметки" rows={4}
-                        style={{ width: '100%', padding: 10, marginBottom: 8, fontSize: 16 }} />
+                        style={{ width: '100%', boxSizing: 'border-box', padding: 10,
+                                 marginBottom: 8, fontSize: 16 }} />
               <input type="text" value={newTags} onChange={(e) => setNewTags(e.target.value)}
                      placeholder="Теги через запятую (опционально)"
-                     style={{ width: '100%', padding: 10, marginBottom: 8, fontSize: 16 }} />
+                     style={{ width: '100%', boxSizing: 'border-box', padding: 10,
+                              marginBottom: 8, fontSize: 16 }} />
               <button type="submit" style={{ padding: '10px 20px', fontSize: 16 }}>Создать</button>
             </form>
           </section>
 
-          <section style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
+          <section style={sectionStyle}>
             <h2>AI-помощник</h2>
             <form onSubmit={askAgent} style={{ display: 'flex', gap: 8 }}>
               <input type="text" value={question} onChange={(e) => setQuestion(e.target.value)}
@@ -262,13 +285,14 @@ export default function App() {
 
       {/* ─── TAB: history ─── */}
       {tab === 'history' && (
-        <section>
+        <section style={{ width: '100%', boxSizing: 'border-box' }}>
           <button onClick={loadNotes} style={{ marginBottom: 12 }}>Обновить</button>
           {notes.length === 0 ? (
             <p>Пока нет заметок.</p>
           ) : (
             notes.map((n) => (
-              <div key={n.id} style={{ padding: 12, border: '1px solid #eee',
+              <div key={n.id} style={{ width: '100%', boxSizing: 'border-box',
+                                        padding: 12, border: '1px solid #eee',
                                         borderRadius: 8, marginBottom: 8 }}>
                 <strong>#{n.id} {n.title}</strong>
                 <div style={{ marginTop: 4, whiteSpace: 'pre-wrap' }}>{n.text}</div>
@@ -283,10 +307,7 @@ export default function App() {
                   </div>
                 )}
                 {wifeMode && comments[n.id] && (
-                  <div style={{ marginTop: 8, padding: 8, background: '#fff8e1',
-                                borderRadius: 6, fontStyle: 'italic', fontSize: 14 }}>
-                    {comments[n.id]}
-                  </div>
+                  <div style={commentStyle}>{comments[n.id]}</div>
                 )}
               </div>
             ))
@@ -296,24 +317,29 @@ export default function App() {
 
       {/* ─── TAB: stats ─── */}
       {tab === 'stats' && (
-        <section>
+        <section style={{ width: '100%', boxSizing: 'border-box' }}>
           <h2>Статистика</h2>
           {!metrics ? <p>Загружаю…</p> : (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
-                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr',
+                            gap: 12, marginBottom: 16, width: '100%' }}>
+                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8,
+                              boxSizing: 'border-box' }}>
                   <div style={{ fontSize: 32, fontWeight: 600 }}>{noteCount}</div>
                   <div style={{ color: '#666' }}>заметок</div>
                 </div>
-                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
+                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8,
+                              boxSizing: 'border-box' }}>
                   <div style={{ fontSize: 32, fontWeight: 600 }}>${metrics.total.cost_usd.toFixed(4)}</div>
                   <div style={{ color: '#666' }}>расход на API</div>
                 </div>
-                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
+                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8,
+                              boxSizing: 'border-box' }}>
                   <div style={{ fontSize: 32, fontWeight: 600 }}>{metrics.total.calls}</div>
                   <div style={{ color: '#666' }}>вызовов LLM</div>
                 </div>
-                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
+                <div style={{ padding: 16, border: '1px solid #ddd', borderRadius: 8,
+                              boxSizing: 'border-box' }}>
                   <div style={{ fontSize: 32, fontWeight: 600 }}>{metrics.total.cache_hits}</div>
                   <div style={{ color: '#666' }}>кэш-хитов</div>
                 </div>
