@@ -10,7 +10,8 @@ from openai import OpenAI
 
 from db import init_db
 from notes import (create_note, list_notes, get_note,
-                   update_note, delete_note, count_notes)
+                   update_note, delete_note, count_notes,
+                   semantic_search, backfill_embeddings)
 from agent import run_agent
 
 
@@ -37,6 +38,9 @@ MODEL = "deepseek-chat"
 @app.on_event("startup")
 def startup():
     init_db()
+    n = backfill_embeddings()
+    if n:
+        print(f"[startup] backfilled embeddings: {n} notes")
 
 
 # ─── AI /ask ────────────────────────────────────────────────
@@ -119,6 +123,9 @@ def http_delete_note(note_id: int):
         raise HTTPException(404, "note not found")
     return {"deleted": True}
 
+@app.get("/notes/semantic_search")
+def http_semantic_search(q: str, top_k: int = 5):
+    return semantic_search(q, top_k=top_k)
 
 # ─── Agent ─────────────────────────────────────────────────
 class AgentRequest(BaseModel):

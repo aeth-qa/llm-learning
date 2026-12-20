@@ -22,6 +22,11 @@ def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     with sqlite3.connect(DB_PATH) as conn:
         conn.executescript(SCHEMA)
+        # миграция: колонка embedding (BLOB)
+        cols = [row[1] for row in conn.execute("PRAGMA table_info(notes)").fetchall()]
+        if "embedding" not in cols:
+            conn.execute("ALTER TABLE notes ADD COLUMN embedding BLOB")
+            conn.commit()
 
 
 @contextmanager
