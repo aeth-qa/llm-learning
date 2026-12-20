@@ -8,8 +8,19 @@ from notes import (create_note as db_create, list_notes as db_list,
                    semantic_search as db_semantic)
 
 
-def tool_create_note(title: str, text: str, tags: Optional[list[str]] = None) -> str:
-    """Создать новую заметку. Возвращает JSON с id и полями."""
+# ─── Реализации ─────────────────────────────────────────────
+
+def tool_create_note(title: str, text: str, tags: Optional[list[str]] = None,
+                     confirmed: bool = False) -> str:
+    """Создать заметку. Без confirmed — запрос подтверждения."""
+    if not confirmed:
+        return json.dumps({
+            "ok": False,
+            "needs_confirmation": True,
+            "action": "create_note",
+            "args": {"title": title, "text": text, "tags": tags or []},
+            "message": f"Создать заметку «{title}»? Требуется подтверждение.",
+        }, ensure_ascii=False)
     try:
         note = db_create(title, text, tags or [])
         return json.dumps({"ok": True, "note": note}, ensure_ascii=False)
@@ -27,6 +38,16 @@ def tool_search_notes(query: str = "", tag: str = "") -> str:
         return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
 
 
+def tool_semantic_search_notes(query: str, top_k: int = 5) -> str:
+    """Найти заметки по смыслу (embeddings, RAG)."""
+    try:
+        notes = db_semantic(query, top_k=top_k)
+        return json.dumps({"ok": True, "count": len(notes), "notes": notes},
+                          ensure_ascii=False)
+    except Exception as e:
+        return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
+
+
 def tool_get_note(note_id: int) -> str:
     """Получить одну заметку по id."""
     note = db_get(note_id)
@@ -38,8 +59,18 @@ def tool_get_note(note_id: int) -> str:
 
 def tool_update_note(note_id: int, title: Optional[str] = None,
                      text: Optional[str] = None,
-                     tags: Optional[list[str]] = None) -> str:
-    """Обновить заметку: можно передать любое подмножество title/text/tags."""
+                     tags: Optional[list[str]] = None,
+                     confirmed: bool = False) -> str:
+    """Обновить заметку. Без confirmed — запрос подтверждения."""
+    if not confirmed:
+        return json.dumps({
+            "ok": False,
+            "needs_confirmation": True,
+            "action": "update_note",
+            "args": {"note_id": note_id, "title": title,
+                     "text": text, "tags": tags},
+            "message": f"Обновить заметку #{note_id}? Требуется подтверждение.",
+        }, ensure_ascii=False)
     note = db_update(note_id, title, text, tags)
     if not note:
         return json.dumps({"ok": False, "error": f"note {note_id} not found"},
@@ -47,8 +78,16 @@ def tool_update_note(note_id: int, title: Optional[str] = None,
     return json.dumps({"ok": True, "note": note}, ensure_ascii=False)
 
 
-def tool_delete_note(note_id: int) -> str:
-    """Удалить заметку по id."""
+def tool_delete_note(note_id: int, confirmed: bool = False) -> str:
+    """Удалить заметку. Без confirmed — запрос подтверждения."""
+    if not confirmed:
+        return json.dumps({
+            "ok": False,
+            "needs_confirmation": True,
+            "action": "delete_note",
+            "args": {"note_id": note_id},
+            "message": f"Удалить заметку #{note_id}? Требуется подтверждение.",
+        }, ensure_ascii=False)
     ok = db_delete(note_id)
     if not ok:
         return json.dumps({"ok": False, "error": f"note {note_id} not found"},
@@ -63,22 +102,15 @@ def tool_count_notes() -> str:
     except Exception as e:
         return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
 
-def tool_semantic_search_notes(query: str, top_k: int = 5) -> str:
-    """Найти заметки по смыслу запроса (семантический поиск через embeddings)."""
-    try:
-        notes = db_semantic(query, top_k=top_k)
-        return json.dumps({"ok": True, "count": len(notes), "notes": notes},
-                          ensure_ascii=False)
-    except Exception as e:
-        return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
 
-# ─── Схемы для LLM (OpenAI tool calling) ────────────────────
+# ─── Схемы для LLM ──────────────────────────────────────────
+
 TOOLS_SCHEMA = [
     {
         "type": "function",
         "function": {
             "name": "create_note",
-            "description": "Создать новую заметку с заголовком, текстом и (опционально) тегами.",
+            "description": "Создать новую заметку с заголовком, текстом и (опционально) тегами. Требует подтверждения пользователя: без confirmed=true не выполняет действие, а возвращает needs_confirmation=true. После получения подтверждения вызови ещё раз с confirmed=true.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -89,6 +121,10 @@ TOOLS_SCHEMA = [
                         "items": {"type": "string"},
                         "description": "Список тегов (опционально)",
                     },
+                    "confirmed": {
+                        "type": "boolean",
+                        "description": "true ТОЛЬКО если пользователь явно подтвердил действие. По умолчанию false.",
+                    },
                 },
                 "required": ["title", "text"],
             },
@@ -98,13 +134,28 @@ TOOLS_SCHEMA = [
         "type": "function",
         "function": {
             "name": "search_notes",
-            "description": "Найти заметки по подстроке в заголовке/тексте (query) или по тегу (tag). Оба аргумента опциональны; можно комбинировать.",
+            "description": "Найти заметки по подстроке в заголовке/тексте (query) или по тегу (tag). Оба аргумента опциональны; можно комбинировать. Используй для точного поиска слов.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "description": "Подстрока для поиска в title/text"},
                     "tag": {"type": "string", "description": "Тег для фильтра"},
                 },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "semantic_search_notes",
+            "description": "Найти заметки по СМЫСЛУ запроса (семантический поиск, embeddings). Используй, когда пользователь ищет «что-то про X», а не точное слово. Возвращает заметки с оценкой релевантности (score).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Запрос на естественном языке"},
+                    "top_k": {"type": "integer", "description": "Сколько заметок вернуть (по умолчанию 5)"},
+                },
+                "required": ["query"],
             },
         },
     },
@@ -124,7 +175,7 @@ TOOLS_SCHEMA = [
         "type": "function",
         "function": {
             "name": "update_note",
-            "description": "Обновить заметку по id. Можно передать любое подмножество title/text/tags.",
+            "description": "Обновить заметку по id. Можно передать любое подмножество title/text/tags. Требует подтверждения: без confirmed=true не выполняет действие, а возвращает needs_confirmation=true.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -132,6 +183,10 @@ TOOLS_SCHEMA = [
                     "title": {"type": "string"},
                     "text": {"type": "string"},
                     "tags": {"type": "array", "items": {"type": "string"}},
+                    "confirmed": {
+                        "type": "boolean",
+                        "description": "true ТОЛЬКО если пользователь явно подтвердил действие. По умолчанию false.",
+                    },
                 },
                 "required": ["note_id"],
             },
@@ -141,10 +196,16 @@ TOOLS_SCHEMA = [
         "type": "function",
         "function": {
             "name": "delete_note",
-            "description": "Удалить заметку по id.",
+            "description": "Удалить заметку по id. Требует подтверждения: без confirmed=true не выполняет действие, а возвращает needs_confirmation=true.",
             "parameters": {
                 "type": "object",
-                "properties": {"note_id": {"type": "integer"}},
+                "properties": {
+                    "note_id": {"type": "integer"},
+                    "confirmed": {
+                        "type": "boolean",
+                        "description": "true ТОЛЬКО если пользователь явно подтвердил действие. По умолчанию false.",
+                    },
+                },
                 "required": ["note_id"],
             },
         },
@@ -157,29 +218,14 @@ TOOLS_SCHEMA = [
             "parameters": {"type": "object", "properties": {}},
         },
     },
-    {
-        "type": "function",
-        "function": {
-            "name": "semantic_search_notes",
-            "description": "Найти заметки по СМЫСЛУ запроса (семантический поиск, embeddings). Используй, когда пользователь ищет «что-то про X», а не точное слово. Возвращает заметки с оценкой релевантности (score).",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "query": {"type": "string", "description": "Запрос на естественном языке"},
-                    "top_k": {"type": "integer", "description": "Сколько заметок вернуть (по умолчанию 5)"},
-                },
-                "required": ["query"],
-            },
-        },
-    },
 ]
 
 TOOLS_MAP = {
     "create_note": tool_create_note,
     "search_notes": tool_search_notes,
+    "semantic_search_notes": tool_semantic_search_notes,
     "get_note": tool_get_note,
     "update_note": tool_update_note,
     "delete_note": tool_delete_note,
     "count_notes": tool_count_notes,
-    "semantic_search_notes": tool_semantic_search_notes,
 }

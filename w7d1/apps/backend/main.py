@@ -13,7 +13,7 @@ from notes import (create_note, list_notes, get_note,
                    update_note, delete_note, count_notes,
                    semantic_search, backfill_embeddings)
 from agent import run_agent
-
+from tools import TOOLS_MAP
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
@@ -140,3 +140,22 @@ class AgentRequest(BaseModel):
 @app.post("/agent")
 def http_agent(req: AgentRequest):
     return run_agent(req.message)
+    
+    
+class ConfirmRequest(BaseModel):
+    action: str
+    args: dict = Field(default_factory=dict)
+
+
+@app.post("/agent/confirm")
+def http_agent_confirm(req: ConfirmRequest):
+    fn = TOOLS_MAP.get(req.action)
+    if fn is None:
+        raise HTTPException(404, f"unknown action: {req.action}")
+    args = dict(req.args)
+    args["confirmed"] = True
+    try:
+        result = fn(**args)
+    except TypeError as e:
+        raise HTTPException(400, f"bad args for {req.action}: {e}")
+    return {"action": req.action, "result": result}
