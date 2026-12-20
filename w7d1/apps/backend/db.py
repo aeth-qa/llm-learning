@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     cost_usd REAL NOT NULL DEFAULT 0,
     latency_ms INTEGER NOT NULL DEFAULT 0,
     tool_calls_count INTEGER NOT NULL DEFAULT 0,
-    error TEXT
+    error TEXT,
+    cache_hit INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_calls_ts ON llm_calls(ts);
 """
@@ -37,13 +38,22 @@ def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     with sqlite3.connect(DB_PATH) as conn:
         conn.executescript(SCHEMA)
-        cols = [row[1] for row in conn.execute("PRAGMA table_info(notes)").fetchall()]
-        if "embedding" not in cols:
+
+        # миграция: колонка embedding в notes
+        cols_notes = [row[1] for row in
+                      conn.execute("PRAGMA table_info(notes)").fetchall()]
+        if "embedding" not in cols_notes:
+            conn.execute("ALTER TABLE notes ADD COLUMN embedding BLOB")
+
         # миграция: колонка cache_hit в llm_calls
-        cols2 = [row[1] for row in conn.execute("PRAGMA table_info(llm_calls)").fetchall()]
-        if "cache_hit" not in cols2:
-            conn.execute("ALTER TABLE llm_calls ADD COLUMN cache_hit INTEGER NOT NULL DEFAULT 0")
-            conn.commit()
+        cols_calls = [row[1] for row in
+                      conn.execute("PRAGMA table_info(llm_calls)").fetchall()]
+        if "cache_hit" not in cols_calls:
+            conn.execute(
+                "ALTER TABLE llm_calls ADD COLUMN cache_hit INTEGER NOT NULL DEFAULT 0"
+            )
+
+        conn.commit()
 
 
 @contextmanager
