@@ -4,6 +4,9 @@ import os
 from openai import OpenAI
 
 from tools import TOOLS_SCHEMA, TOOLS_MAP
+from metrics import log_llm_call
+import time
+
 
 client = OpenAI(
     api_key=os.environ["DEEPSEEK_API_KEY"],
@@ -59,7 +62,6 @@ def _execute_tool(name: str, args: dict) -> str:
 
 
 def run_agent(user_message: str) -> dict:
-    """Запустить агента. Возвращает {answer, tool_calls, iterations}."""
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_message},
@@ -67,18 +69,50 @@ def run_agent(user_message: str) -> dict:
     tool_calls_log = []
 
     for iteration in range(1, MAX_ITERATIONS + 1):
-        resp = client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
-            tools=TOOLS_SCHEMA,
-            tool_choice="auto",
-            temperature=0.0,
-            max_tokens=1000,
-        )
+        t0 = time.time()
+        try:
+            resp = client.chat.completions.create(
+                model=MODEL,
+                messages=messages,
+                tools=TOOLS_SCHEMA,
+                tool_choice="auto",
+                temperature=0.0,
+                max_tokens=1000,
+            )
+            latency_ms = int((time.time() - t0) * 1000)
+            u = resp.usage
+            log_llm_call(
+                endpoint="/agent",
+                model=MODEL,
+                prompt_tokens=u.prompt_tokens,
+                completion_tokens=u.completion_tokens,
+                latency_ms=latency_ms,
+                tool_calls_count=0,  # заполним ниже
+            )
+        except Exception as e:
+            latency_ms = int((time.time() - t0) * 1000)
+            log_llm_call(endpoint="/agent", model=MODEL, prompt_tokens=0,
+                         completion_tokens=0, latency_ms=latency_ms,
+                         error=f"{type(e).__name__}: {str(e)[:200]}")
+            raise
+
         choice = resp.choices[0]
         msg = choice.message
 
         if choice.finish_reason == "tool_calls" and msg.tool_calls:
+            n_calls = len(msg.tool_calls)
+            # перезаписать последнюю запись с правильным tool_calls_count
+            # (проще — обновить, но чтобы не усложнять: логируем ещё раз нет,
+            #  вместо этого — просто вызовем UPDATE через metrics)
+            from db import get_conn
+            with get_conn() as conn:
+                conn.execute(
+                    "UPDATE llm_calls SET tool_calls_count = ? "
+                    "WHERE id = (SELECT MAX(id) FROM llm_calls WHERE endpoint='/agent')",
+                    (n_calls,),
+                )
+                conn.commit()
+
             messages.append(msg.model_dump())
             for tc in msg.tool_calls:
                 name = tc.function.name
@@ -96,7 +130,6 @@ def run_agent(user_message: str) -> dict:
                 })
             continue
 
-        # Финальный ответ
         return {
             "answer": (msg.content or "").strip(),
             "tool_calls": tool_calls_log,

@@ -14,6 +14,7 @@ from notes import (create_note, list_notes, get_note,
                    semantic_search, backfill_embeddings)
 from agent import run_agent
 from tools import TOOLS_MAP
+from metrics import log_llm_call, get_summary
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
@@ -57,19 +58,33 @@ class AskResponse(BaseModel):
 def health():
     return {"status": "ok"}
 
-
 @app.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest):
-    resp = client.chat.completions.create(
-        model=MODEL,
-        messages=[{"role": "user", "content": req.question}],
-        temperature=0.0,
-        max_tokens=1000,
-    )
-    return AskResponse(
-        answer=resp.choices[0].message.content.strip(),
-        model=MODEL,
-    )
+    import time
+    t0 = time.time()
+    try:
+        resp = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": req.question}],
+            temperature=0.0,
+            max_tokens=1000,
+        )
+        latency_ms = int((time.time() - t0) * 1000)
+        u = resp.usage
+        log_llm_call(endpoint="/ask", model=MODEL,
+                     prompt_tokens=u.prompt_tokens,
+                     completion_tokens=u.completion_tokens,
+                     latency_ms=latency_ms)
+        return AskResponse(
+            answer=resp.choices[0].message.content.strip(),
+            model=MODEL,
+        )
+    except Exception as e:
+        latency_ms = int((time.time() - t0) * 1000)
+        log_llm_call(endpoint="/ask", model=MODEL, prompt_tokens=0,
+                     completion_tokens=0, latency_ms=latency_ms,
+                     error=f"{type(e).__name__}: {str(e)[:200]}")
+        raise
 
 
 # ─── Notes CRUD ─────────────────────────────────────────────
@@ -159,3 +174,8 @@ def http_agent_confirm(req: ConfirmRequest):
     except TypeError as e:
         raise HTTPException(400, f"bad args for {req.action}: {e}")
     return {"action": req.action, "result": result}
+    
+# ─── Metrics ────────────────────────────────────────────────
+@app.get("/metrics/summary")
+def http_metrics_summary(since: Optional[str] = None):
+    return get_summary(since=since)
