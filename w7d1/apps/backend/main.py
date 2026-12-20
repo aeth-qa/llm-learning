@@ -15,6 +15,10 @@ from notes import (create_note, list_notes, get_note,
 from agent import run_agent
 from tools import TOOLS_MAP
 from metrics import log_llm_call, get_summary
+import asyncio
+from datetime import datetime
+import httpx
+from observer import observer_ask, observer_report, check_alerts
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
@@ -179,3 +183,63 @@ def http_agent_confirm(req: ConfirmRequest):
 @app.get("/metrics/summary")
 def http_metrics_summary(since: Optional[str] = None):
     return get_summary(since=since)
+    
+# ─── Observer ───────────────────────────────────────────────
+class ObserverRequest(BaseModel):
+    question: str = Field(..., min_length=1)
+    since: Optional[str] = None
+
+
+@app.post("/observer")
+def http_observer(req: ObserverRequest):
+    return observer_ask(req.question, since=req.since)
+
+
+@app.get("/observer/report")
+def http_observer_report(since: Optional[str] = None):
+    return observer_report(since=since)
+
+
+@app.get("/observer/alerts")
+def http_observer_alerts():
+    return {"alerts": check_alerts()}
+
+
+# ─── Scheduled report + alerts (background) ────────────────
+async def _telegram_send(text: str) -> None:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        return
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as c:
+            await c.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                         json={"chat_id": chat, "text": text[:4000]})
+    except Exception as e:
+        print(f"[TELEGRAM ERROR] {type(e).__name__}: {e}")
+
+
+async def _report_loop():
+    interval = int(os.environ.get("REPORT_INTERVAL_MIN", "60")) * 60
+    # дать сервису стартовать
+    await asyncio.sleep(15)
+    while True:
+        try:
+            ts = datetime.now().isoformat(timespec="seconds")
+            rep = observer_report()
+            msg = f"[OBSERVER REPORT {ts}]\n{rep['report']}"
+            print(msg)
+            alerts = check_alerts()
+            if alerts:
+                alert_msg = f"[ALERT {ts}] {alerts}"
+                print(alert_msg)
+                await _telegram_send(alert_msg)
+            await _telegram_send(msg)
+        except Exception as e:
+            print(f"[OBSERVER LOOP ERROR] {type(e).__name__}: {e}")
+        await asyncio.sleep(interval)
+
+
+@app.on_event("startup")
+async def _start_report_loop():
+    asyncio.create_task(_report_loop())
