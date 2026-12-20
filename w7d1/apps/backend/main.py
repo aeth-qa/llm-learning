@@ -1,14 +1,20 @@
 # apps/backend/main.py
 import os
-from fastapi import FastAPI
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from openai import OpenAI
+
+from db import init_db
+from notes import (create_note, list_notes, get_note,
+                   update_note, delete_note, count_notes)
 
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # для MVP; потом можно сузить до домена
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -21,6 +27,12 @@ client = OpenAI(
 MODEL = "deepseek-chat"
 
 
+@app.on_event("startup")
+def startup():
+    init_db()
+
+
+# ─── AI /ask ────────────────────────────────────────────────
 class AskRequest(BaseModel):
     question: str
 
@@ -47,3 +59,55 @@ def ask(req: AskRequest):
         answer=resp.choices[0].message.content.strip(),
         model=MODEL,
     )
+
+
+# ─── Notes CRUD ─────────────────────────────────────────────
+class CreateNoteRequest(BaseModel):
+    title: str = Field(..., min_length=1)
+    text: str = Field(..., min_length=1)
+    tags: list[str] = Field(default_factory=list)
+
+
+class UpdateNoteRequest(BaseModel):
+    title: Optional[str] = None
+    text: Optional[str] = None
+    tags: Optional[list[str]] = None
+
+
+@app.post("/notes")
+def http_create_note(req: CreateNoteRequest):
+    return create_note(req.title, req.text, req.tags)
+
+
+@app.get("/notes")
+def http_list_notes(tag: Optional[str] = None, q: Optional[str] = None):
+    return list_notes(tag=tag, q=q)
+
+
+@app.get("/notes/count")
+def http_count_notes():
+    return {"count": count_notes()}
+
+
+@app.get("/notes/{note_id}")
+def http_get_note(note_id: int):
+    note = get_note(note_id)
+    if not note:
+        raise HTTPException(404, "note not found")
+    return note
+
+
+@app.put("/notes/{note_id}")
+def http_update_note(note_id: int, req: UpdateNoteRequest):
+    note = update_note(note_id, req.title, req.text, req.tags)
+    if not note:
+        raise HTTPException(404, "note not found")
+    return note
+
+
+@app.delete("/notes/{note_id}")
+def http_delete_note(note_id: int):
+    ok = delete_note(note_id)
+    if not ok:
+        raise HTTPException(404, "note not found")
+    return {"deleted": True}

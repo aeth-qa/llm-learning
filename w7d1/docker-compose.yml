@@ -3,6 +3,10 @@ services:
     build: ./apps/backend
     restart: unless-stopped
     env_file: .env
+    environment:
+      - NOTES_DB_PATH=/data/notes.db
+    volumes:
+      - notes_data:/data
     expose:
       - "8000"
     networks:
@@ -32,3 +36,4 @@ networks:
 volumes:
   caddy_data:
   caddy_config:
+  notes_data:
