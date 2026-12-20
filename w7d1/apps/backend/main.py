@@ -6,12 +6,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from openai import OpenAI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 
 from db import init_db
 from notes import (create_note, list_notes, get_note,
                    update_note, delete_note, count_notes)
 
-app = FastAPI()
+class UTF8JSONResponse(JSONResponse):
+    media_type = "application/json; charset=utf-8"
+
+
+app = FastAPI(default_response_class=UTF8JSONResponse)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
