@@ -95,9 +95,17 @@ def http_list_notes(tag: Optional[str] = None, q: Optional[str] = None):
     return list_notes(tag=tag, q=q)
 
 
+# NOTE: specific routes (/count, /semantic_search) MUST come
+# BEFORE /notes/{note_id}, otherwise FastAPI matches {note_id}
+# first and tries to parse "semantic_search" as int.
 @app.get("/notes/count")
 def http_count_notes():
     return {"count": count_notes()}
+
+
+@app.get("/notes/semantic_search")
+def http_semantic_search(q: str, top_k: int = 5):
+    return semantic_search(q, top_k=top_k)
 
 
 @app.get("/notes/{note_id}")
@@ -123,9 +131,6 @@ def http_delete_note(note_id: int):
         raise HTTPException(404, "note not found")
     return {"deleted": True}
 
-@app.get("/notes/semantic_search")
-def http_semantic_search(q: str, top_k: int = 5):
-    return semantic_search(q, top_k=top_k)
 
 # ─── Agent ─────────────────────────────────────────────────
 class AgentRequest(BaseModel):
