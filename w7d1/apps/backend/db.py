@@ -39,7 +39,10 @@ def init_db():
         conn.executescript(SCHEMA)
         cols = [row[1] for row in conn.execute("PRAGMA table_info(notes)").fetchall()]
         if "embedding" not in cols:
-            conn.execute("ALTER TABLE notes ADD COLUMN embedding BLOB")
+        # миграция: колонка cache_hit в llm_calls
+        cols2 = [row[1] for row in conn.execute("PRAGMA table_info(llm_calls)").fetchall()]
+        if "cache_hit" not in cols2:
+            conn.execute("ALTER TABLE llm_calls ADD COLUMN cache_hit INTEGER NOT NULL DEFAULT 0")
             conn.commit()
 
 

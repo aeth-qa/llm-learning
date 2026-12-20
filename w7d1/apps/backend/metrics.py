@@ -10,7 +10,8 @@ PRICE_OUT = 1.10  # USD per 1M
 
 def log_llm_call(endpoint: str, model: str, prompt_tokens: int,
                  completion_tokens: int, latency_ms: int,
-                 tool_calls_count: int = 0, error: Optional[str] = None):
+                 tool_calls_count: int = 0, error: Optional[str] = None,
+                 cache_hit: bool = False):
     cost = (prompt_tokens / 1_000_000 * PRICE_IN +
             completion_tokens / 1_000_000 * PRICE_OUT)
     ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -18,10 +19,10 @@ def log_llm_call(endpoint: str, model: str, prompt_tokens: int,
         conn.execute(
             "INSERT INTO llm_calls (ts, endpoint, model, prompt_tokens, "
             "completion_tokens, total_tokens, cost_usd, latency_ms, "
-            "tool_calls_count, error) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "tool_calls_count, error, cache_hit) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (ts, endpoint, model, prompt_tokens, completion_tokens,
              prompt_tokens + completion_tokens, cost, latency_ms,
-             tool_calls_count, error),
+             tool_calls_count, error, 1 if cache_hit else 0),
         )
         conn.commit()
 
@@ -34,7 +35,8 @@ def get_summary(since: Optional[str] = None) -> dict:
             f"SELECT COUNT(*) c, COALESCE(SUM(cost_usd),0) cost, "
             f"COALESCE(SUM(total_tokens),0) tokens, "
             f"COALESCE(AVG(latency_ms),0) avg_lat, "
-            f"COALESCE(SUM(CASE WHEN error IS NOT NULL THEN 1 ELSE 0 END),0) errors "
+            f"COALESCE(SUM(CASE WHEN error IS NOT NULL THEN 1 ELSE 0 END),0) errors, "
+            f"COALESCE(SUM(cache_hit),0) cache_hits "
             f"FROM llm_calls {where}", params
         ).fetchone()
 
@@ -84,6 +86,7 @@ def get_summary(since: Optional[str] = None) -> dict:
             "avg_latency_ms": round(tot["avg_lat"], 1),
             "errors": tot["errors"],
             "error_rate": round(tot["errors"] / tot["c"], 3) if tot["c"] else 0.0,
+            "cache_hits": tot["cache_hits"],
         },
         "by_endpoint": [dict(r) for r in by_ep],
         "by_model": [dict(r) for r in by_model],

@@ -19,6 +19,9 @@ import asyncio
 from datetime import datetime
 import httpx
 from observer import observer_ask, observer_report, check_alerts
+from fastapi import Request
+import cache
+import limits
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
@@ -63,8 +66,17 @@ def health():
     return {"status": "ok"}
 
 @app.post("/ask", response_model=AskResponse)
-def ask(req: AskRequest):
+def ask(req: AskRequest, request: Request):
     import time
+    limits.check_rate(request)
+    limits.check_budget()
+
+    cached = cache.get("/ask", req.question)
+    if cached:
+        log_llm_call(endpoint="/ask", model=MODEL, prompt_tokens=0,
+                     completion_tokens=0, latency_ms=0, cache_hit=True)
+        return AskResponse(**cached)
+
     t0 = time.time()
     try:
         resp = client.chat.completions.create(
@@ -79,17 +91,18 @@ def ask(req: AskRequest):
                      prompt_tokens=u.prompt_tokens,
                      completion_tokens=u.completion_tokens,
                      latency_ms=latency_ms)
-        return AskResponse(
+        answer = AskResponse(
             answer=resp.choices[0].message.content.strip(),
             model=MODEL,
         )
+        cache.put("/ask", req.question, answer.model_dump())
+        return answer
     except Exception as e:
         latency_ms = int((time.time() - t0) * 1000)
         log_llm_call(endpoint="/ask", model=MODEL, prompt_tokens=0,
                      completion_tokens=0, latency_ms=latency_ms,
                      error=f"{type(e).__name__}: {str(e)[:200]}")
-        raise
-
+        raise HTTPException(503, f"LLM unavailable: {type(e).__name__}")
 
 # ─── Notes CRUD ─────────────────────────────────────────────
 class CreateNoteRequest(BaseModel):
@@ -157,9 +170,10 @@ class AgentRequest(BaseModel):
 
 
 @app.post("/agent")
-def http_agent(req: AgentRequest):
-    return run_agent(req.message)
-    
+def http_agent(req: AgentRequest, request: Request):
+    limits.check_rate(request)
+    limits.check_budget()
+    return run_agent(req.message)    
     
 class ConfirmRequest(BaseModel):
     action: str
@@ -243,3 +257,16 @@ async def _report_loop():
 @app.on_event("startup")
 async def _start_report_loop():
     asyncio.create_task(_report_loop())
+    
+    
+@app.get("/metrics/cache_stats")
+def http_cache_stats():
+    return cache.stats()
+
+
+@app.get("/metrics/limits")
+def http_limits():
+    return {
+        "rate_limit_per_min": limits.RATE_LIMIT_PER_MIN,
+        "daily_budget_usd": limits.DAILY_BUDGET_USD,
+    }
