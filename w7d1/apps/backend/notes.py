@@ -146,3 +146,17 @@ def backfill_embeddings() -> int:
             conn.commit()
         n += 1
     return n
+    
+def get_random_note(seed: Optional[int] = None) -> Optional[dict]:
+    """Вернуть случайную заметку. Если seed задан — детерминированно (одна на день)."""
+    import random
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM notes").fetchall()
+    if not rows:
+        return None
+    if seed is not None:
+        rnd = random.Random(seed)
+        row = rnd.choice(rows)
+    else:
+        row = random.choice(rows)
+    return _row_to_dict(row)

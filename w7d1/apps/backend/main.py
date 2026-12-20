@@ -21,6 +21,8 @@ from observer import observer_ask, observer_report, check_alerts
 from fastapi import Request
 import cache
 import limits
+from daily import get_daily
+
 
 class UTF8JSONResponse(JSONResponse):
     media_type = "application/json; charset=utf-8"
@@ -133,6 +135,10 @@ def http_count_notes():
 @app.get("/notes/semantic_search")
 def http_semantic_search(q: str, top_k: int = 5):
     return semantic_search(q, top_k=top_k)
+
+@app.get("/notes/daily")
+def http_daily_note():
+    return get_daily()
 
 
 @app.get("/notes/{note_id}")

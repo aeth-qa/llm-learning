@@ -29,8 +29,16 @@ interface PendingConfirmation {
   message: string;
 }
 
+interface DailyNote {
+  note: Note | null;
+  comment: string;
+  date: string;
+}
+
 export default function App() {
   const [notes, setNotes] = useState<Note[]>([]);
+  const [daily, setDaily] = useState<DailyNote | null>(null);
+  const [dailyLoading, setDailyLoading] = useState(false);
   const [question, setQuestion] = useState('');
   const [agentAnswer, setAgentAnswer] = useState('');
   const [agentLoading, setAgentLoading] = useState(false);
@@ -48,8 +56,22 @@ export default function App() {
     }
   }
 
+  async function loadDaily() {
+    setDailyLoading(true);
+    try {
+      const res = await fetch('/api/notes/daily');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setDaily(await res.json());
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setDailyLoading(false);
+    }
+  }
+
   useEffect(() => {
     loadNotes();
+    loadDaily();
   }, []);
 
   async function askAgent(e: FormEvent) {
@@ -71,7 +93,6 @@ export default function App() {
       setAgentAnswer(data.answer);
       setToolCalls(data.tool_calls);
 
-      // detect needs_confirmation в любом tool_call
       for (const tc of data.tool_calls) {
         try {
           const parsed = JSON.parse(tc.result);
@@ -84,10 +105,11 @@ export default function App() {
             break;
           }
         } catch {
-          // result may not be JSON — ignore
+          // ignore
         }
       }
       await loadNotes();
+      await loadDaily();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -110,6 +132,7 @@ export default function App() {
       setAgentAnswer(`Подтверждено: ${data.action}. ${data.result}`);
       setPending(null);
       await loadNotes();
+      await loadDaily();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -120,6 +143,27 @@ export default function App() {
   return (
     <div className="app" style={{ maxWidth: 900, margin: '20px auto', padding: 20, fontFamily: 'system-ui' }}>
       <h1>AI Notes</h1>
+
+      {/* ─── Заметка дня ─── */}
+      <section style={{ marginBottom: 24, padding: 16, border: '1px solid #ddd', borderRadius: 8, background: '#fafafa' }}>
+        <h2>Заметка дня</h2>
+        {dailyLoading && <p>Загружаю…</p>}
+        {daily && (
+          <>
+            {daily.note ? (
+              <div style={{ marginBottom: 8 }}>
+                <strong>#{daily.note.id} {daily.note.title}</strong>
+                <div style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{daily.note.text}</div>
+              </div>
+            ) : (
+              <p>Заметок пока нет.</p>
+            )}
+            <div style={{ padding: 10, background: '#fff8e1', borderRadius: 6, fontStyle: 'italic' }}>
+              {daily.comment}
+            </div>
+          </>
+        )}
+      </section>
 
       {/* ─── Agent chat ─── */}
       <section style={{ marginBottom: 32, padding: 16, border: '1px solid #ddd', borderRadius: 8 }}>
