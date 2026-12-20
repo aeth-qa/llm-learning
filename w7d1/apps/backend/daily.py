@@ -1,4 +1,5 @@
 # apps/backend/daily.py
+import time
 from datetime import date
 
 import cache
@@ -16,8 +17,39 @@ PROMPT = """Ты — саркастичный, ворчливый коммент
 """
 
 
+def generate_comment(note: dict) -> str:
+    """Саркастичный комментарий к заметке. Кэш по (id + updated_at)."""
+    cache_key = f"{note['id']}:{note['updated_at']}"
+    cached = cache.get("/notes/comment", cache_key)
+    if cached:
+        return cached
+
+    prompt = PROMPT.format(title=note["title"], text=note["text"])
+    t0 = time.time()
+    try:
+        resp = call_llm([{"role": "user", "content": prompt}], max_tokens=200)
+        comment = resp.choices[0].message.content.strip()
+        u = resp.usage
+        latency_ms = int((time.time() - t0) * 1000)
+        log_llm_call(endpoint="/notes/comment", model=MODEL,
+                     prompt_tokens=u.prompt_tokens,
+                     completion_tokens=u.completion_tokens,
+                     latency_ms=latency_ms)
+    except Exception as e:
+        latency_ms = int((time.time() - t0) * 1000)
+        log_llm_call(endpoint="/notes/comment", model=MODEL,
+                     prompt_tokens=0, completion_tokens=0,
+                     latency_ms=latency_ms,
+                     error=f"{type(e).__name__}: {str(e)[:200]}")
+        comment = ("Не могу прокомментировать — LLM молчит. "
+                   "Может, оно и к лучшему.")
+
+    cache.put("/notes/comment", cache_key, comment)
+    return comment
+
+
 def get_daily() -> dict:
-    """Вернуть заметку дня + саркастичный комментарий."""
+    """Заметка дня + комментарий (кэш по дате)."""
     today = date.today().isoformat()
     cached = cache.get("/notes/daily", today)
     if cached:
@@ -33,22 +65,7 @@ def get_daily() -> dict:
         cache.put("/notes/daily", today, result)
         return result
 
-    prompt = PROMPT.format(title=note["title"], text=note["text"])
-    try:
-        resp = call_llm([{"role": "user", "content": prompt}], max_tokens=200)
-        comment = resp.choices[0].message.content.strip()
-        u = resp.usage
-        log_llm_call(endpoint="/notes/daily", model=MODEL,
-                     prompt_tokens=u.prompt_tokens,
-                     completion_tokens=u.completion_tokens,
-                     latency_ms=0)
-    except Exception as e:
-        comment = ("Не могу прокомментировать — LLM молчит. "
-                   "Может, оно и к лучшему.")
-        log_llm_call(endpoint="/notes/daily", model=MODEL,
-                     prompt_tokens=0, completion_tokens=0, latency_ms=0,
-                     error=f"{type(e).__name__}: {str(e)[:200]}")
-
+    comment = generate_comment(note)
     result = {"note": note, "comment": comment, "date": today}
     cache.put("/notes/daily", today, result)
     return result

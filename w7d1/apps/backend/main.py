@@ -1,8 +1,12 @@
 # apps/backend/main.py
+import asyncio
 import os
+import time
+from datetime import datetime
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+import httpx
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -12,16 +16,13 @@ from notes import (create_note, list_notes, get_note,
                    update_note, delete_note, count_notes,
                    semantic_search, backfill_embeddings)
 from agent import run_agent
-from tools import TOOLS_MAP
+from llm_client import call_llm, MODEL
 from metrics import log_llm_call, get_summary
-import asyncio
-from datetime import datetime
-import httpx
 from observer import observer_ask, observer_report, check_alerts
-from fastapi import Request
+from daily import get_daily, generate_comment
+from tools import TOOLS_MAP
 import cache
 import limits
-from daily import get_daily
 
 
 class UTF8JSONResponse(JSONResponse):
@@ -36,8 +37,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from llm_client import call_llm, MODEL
-
 
 @app.on_event("startup")
 def startup():
@@ -47,7 +46,7 @@ def startup():
         print(f"[startup] backfilled embeddings: {n} notes")
 
 
-# ─── AI /ask ────────────────────────────────────────────────
+# ─── /ask ───────────────────────────────────────────────────
 class AskRequest(BaseModel):
     question: str
     force_fail: bool = False
@@ -62,14 +61,13 @@ class AskResponse(BaseModel):
 def health():
     return {"status": "ok"}
 
+
 @app.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest, request: Request):
-    import time
     limits.check_rate(request)
     limits.check_budget()
 
     if req.force_fail:
-        # тест: симулировать отказ LLM
         raise HTTPException(503, "LLM unavailable: forced failure (test)")
 
     cached = cache.get("/ask", req.question)
@@ -101,6 +99,7 @@ def ask(req: AskRequest, request: Request):
                      error=f"{type(e).__name__}: {str(e)[:200]}")
         raise HTTPException(503, f"LLM unavailable: {type(e).__name__}")
 
+
 # ─── Notes CRUD ─────────────────────────────────────────────
 class CreateNoteRequest(BaseModel):
     title: str = Field(..., min_length=1)
@@ -114,6 +113,10 @@ class UpdateNoteRequest(BaseModel):
     tags: Optional[list[str]] = None
 
 
+class CommentsRequest(BaseModel):
+    ids: list[int] = Field(..., min_length=1)
+
+
 @app.post("/notes")
 def http_create_note(req: CreateNoteRequest):
     return create_note(req.title, req.text, req.tags)
@@ -124,9 +127,7 @@ def http_list_notes(tag: Optional[str] = None, q: Optional[str] = None):
     return list_notes(tag=tag, q=q)
 
 
-# NOTE: specific routes (/count, /semantic_search) MUST come
-# BEFORE /notes/{note_id}, otherwise FastAPI matches {note_id}
-# first and tries to parse "semantic_search" as int.
+# specific routes BEFORE /notes/{note_id}
 @app.get("/notes/count")
 def http_count_notes():
     return {"count": count_notes()}
@@ -136,9 +137,21 @@ def http_count_notes():
 def http_semantic_search(q: str, top_k: int = 5):
     return semantic_search(q, top_k=top_k)
 
+
 @app.get("/notes/daily")
 def http_daily_note():
     return get_daily()
+
+
+@app.post("/notes/comments")
+def http_notes_comments(req: CommentsRequest):
+    comments = {}
+    for note_id in req.ids:
+        note = get_note(note_id)
+        if note is None:
+            continue
+        comments[str(note_id)] = generate_comment(note)
+    return {"comments": comments}
 
 
 @app.get("/notes/{note_id}")
@@ -174,8 +187,9 @@ class AgentRequest(BaseModel):
 def http_agent(req: AgentRequest, request: Request):
     limits.check_rate(request)
     limits.check_budget()
-    return run_agent(req.message)    
-    
+    return run_agent(req.message)
+
+
 class ConfirmRequest(BaseModel):
     action: str
     args: dict = Field(default_factory=dict)
@@ -193,13 +207,28 @@ def http_agent_confirm(req: ConfirmRequest):
     except TypeError as e:
         raise HTTPException(400, f"bad args for {req.action}: {e}")
     return {"action": req.action, "result": result}
-    
-# ─── Metrics ────────────────────────────────────────────────
+
+
+# ─── Metrics ───────────────────────────────────────────────
 @app.get("/metrics/summary")
 def http_metrics_summary(since: Optional[str] = None):
     return get_summary(since=since)
-    
-# ─── Observer ───────────────────────────────────────────────
+
+
+@app.get("/metrics/cache_stats")
+def http_cache_stats():
+    return cache.stats()
+
+
+@app.get("/metrics/limits")
+def http_limits():
+    return {
+        "rate_limit_per_min": limits.RATE_LIMIT_PER_MIN,
+        "daily_budget_usd": limits.DAILY_BUDGET_USD,
+    }
+
+
+# ─── Observer ──────────────────────────────────────────────
 class ObserverRequest(BaseModel):
     question: str = Field(..., min_length=1)
     since: Optional[str] = None
@@ -220,7 +249,7 @@ def http_observer_alerts():
     return {"alerts": check_alerts()}
 
 
-# ─── Scheduled report + alerts (background) ────────────────
+# ─── Scheduled report loop (background) ────────────────────
 async def _telegram_send(text: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat = os.environ.get("TELEGRAM_CHAT_ID")
@@ -236,7 +265,6 @@ async def _telegram_send(text: str) -> None:
 
 async def _report_loop():
     interval = int(os.environ.get("REPORT_INTERVAL_MIN", "60")) * 60
-    # дать сервису стартовать
     await asyncio.sleep(15)
     while True:
         try:
@@ -258,16 +286,3 @@ async def _report_loop():
 @app.on_event("startup")
 async def _start_report_loop():
     asyncio.create_task(_report_loop())
-    
-    
-@app.get("/metrics/cache_stats")
-def http_cache_stats():
-    return cache.stats()
-
-
-@app.get("/metrics/limits")
-def http_limits():
-    return {
-        "rate_limit_per_min": limits.RATE_LIMIT_PER_MIN,
-        "daily_budget_usd": limits.DAILY_BUDGET_USD,
-    }
